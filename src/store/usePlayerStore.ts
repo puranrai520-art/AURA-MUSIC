@@ -19,14 +19,17 @@ import { audioEngine } from "@/lib/audioEngine";
 import { createCoverDataUri, getStudioTrackStreamUrl } from "@/lib/demoAudio";
 import { extractPaletteFromImage } from "@/lib/colorExtractor";
 import { fetchLyricsFromLrclib } from "@/lib/lyrics";
+import { initNativeAudioListeners } from "@/lib/nativeAudioBridge";
 import { getOfflineAudioUrl, getOfflineLyrics } from "@/lib/offlineStorage";
 import { tryResolveYouTubeFullTrack } from "@/lib/providers";
 
+const failedFallbackTracks = new Set<string>();
+
 const DEFAULT_PALETTE: PaletteColors = {
-  primary: "#38BDF8",
-  secondary: "#60A5FA",
-  primaryRgb: "56, 189, 248",
-  secondaryRgb: "96, 165, 250",
+  primary: "#FF2E54",
+  secondary: "#FB7185",
+  primaryRgb: "255, 46, 84",
+  secondaryRgb: "251, 113, 133",
 };
 
 interface PlayerState {
@@ -127,6 +130,7 @@ interface PlayerState {
   removeDownloaded: (trackId: string) => void;
   setLyricsForTrack: (trackId: string, lyrics: LyricsData) => void;
   loadTrackLyrics: (track: Track) => Promise<void>;
+  recoverFromPlaybackError: (trackId: string, errorCode?: number) => Promise<void>;
 }
 
 function getCurrentTrack(state: PlayerState): Track | null {
@@ -209,6 +213,21 @@ export const usePlayerStore = create<PlayerState>()(
           onPrev: () => void get().prevTrack(),
           onNext: () => void get().nextTrack(false),
           onSeekTo: (t) => get().seekTo(t),
+        });
+
+        initNativeAudioListeners({
+          onFocusPause: () => {
+            audioEngine.pause();
+            set({ isPlaying: false });
+          },
+          onFocusDuck: () => {
+            audioEngine.setVolume(Math.min(get().volume, 0.22), get().muted);
+          },
+          onFocusResume: () => {
+            audioEngine.setVolume(get().volume, get().muted);
+          },
+          onRemoteToggle: () => void get().togglePlay(),
+          onRemoteNext: () => void get().nextTrack(false),
         });
 
         audioEngine.setVolume(get().volume, get().muted);
@@ -528,13 +547,13 @@ export const usePlayerStore = create<PlayerState>()(
       setPlaylistPickerTrackId: (trackId) => set({ playlistPickerTrackId: trackId }),
       setCreatePlaylistModalOpen: (open) => set({ createPlaylistModalOpen: open }),
 
-      createPlaylist: (name, description = "Custom AURA Mix", accentHex = "#10F5A8") => {
+      createPlaylist: (name, description = "Custom AURA Mix", accentHex = "#FF2E54") => {
         const cleanName = name.trim() || "Untitled Mix";
         const newPl: Playlist = {
           id: `pl-custom-${Date.now()}`,
           name: cleanName,
           description: description.trim() || "Custom AURA Mix",
-          cover: createCoverDataUri(cleanName, accentHex, "#22D3EE", "#07090E", 0),
+          cover: createCoverDataUri(cleanName, accentHex, "#FB7185", "#07090E", 0),
           trackIds: [],
           kind: "playlist",
           isCustom: true,
@@ -661,6 +680,70 @@ export const usePlayerStore = create<PlayerState>()(
         } finally {
           set({ lyricsLoading: false });
         }
+      },
+
+      recoverFromPlaybackError: async (trackId) => {
+        if (failedFallbackTracks.has(trackId)) {
+          await get().nextTrack(true);
+          return;
+        }
+        failedFallbackTracks.add(trackId);
+
+        const state = get();
+        const failingTrack =
+          state.queue.find((t) => t.id === trackId) ||
+          state.catalog.find((t) => t.id === trackId);
+        if (!failingTrack) return;
+
+        // Try alternate YouTube embeddable upload first if currently a YouTube track
+        if (failingTrack.source === "youtube") {
+          try {
+            const res = await fetch(
+              `/api/youtube-search?q=${encodeURIComponent(`${failingTrack.title} ${failingTrack.artist} official audio`)}`,
+              { signal: AbortSignal.timeout(4500) }
+            );
+            if (res.ok) {
+              const json = (await res.json()) as { tracks?: Track[] };
+              const alt = (json.tracks || []).find(
+                (cand) => cand.youtubeId && cand.youtubeId !== failingTrack.youtubeId
+              );
+              if (alt?.youtubeId) {
+                const swapped: Track = {
+                  ...failingTrack,
+                  youtubeId: alt.youtubeId,
+                  duration: alt.duration || failingTrack.duration,
+                };
+                set((s) => ({
+                  catalog: s.catalog.map((t) => (t.id === swapped.id ? swapped : t)),
+                  queue: s.queue.map((t) => (t.id === swapped.id ? swapped : t)),
+                  duration: swapped.duration,
+                }));
+                await audioEngine.loadAndPlay(swapped, swapped.streamUrl, true);
+                return;
+              }
+            }
+          } catch {
+            // Fall through to direct stream fallback
+          }
+        }
+
+        // Fall back to direct audio streamUrl (e.g. iTunes AAC preview) if available
+        if (failingTrack.streamUrl && failingTrack.streamUrl.startsWith("http")) {
+          const directTrack: Track = {
+            ...failingTrack,
+            source: "itunes",
+            youtubeId: undefined,
+            qualityLabel: "Fallback Preview",
+          };
+          set((s) => ({
+            catalog: s.catalog.map((t) => (t.id === directTrack.id ? directTrack : t)),
+            queue: s.queue.map((t) => (t.id === directTrack.id ? directTrack : t)),
+          }));
+          await audioEngine.loadAndPlay(directTrack, directTrack.streamUrl, true);
+          return;
+        }
+
+        await get().nextTrack(true);
       },
     }),
     {

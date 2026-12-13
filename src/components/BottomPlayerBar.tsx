@@ -89,7 +89,7 @@ export function BottomPlayerBar() {
             aria-label="Toggle favorite"
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors",
-              isLiked ? "text-[#38BDF8]" : "text-[#B3B3B3] hover:text-white"
+              isLiked ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
             )}
           >
             <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
@@ -105,7 +105,7 @@ export function BottomPlayerBar() {
               aria-label="Toggle shuffle"
               className={cn(
                 "transition-colors",
-                shuffle ? "text-[#38BDF8]" : "text-[#B3B3B3] hover:text-white"
+                shuffle ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
               )}
             >
               <Shuffle className="h-4 w-4" />
@@ -122,7 +122,7 @@ export function BottomPlayerBar() {
               type="button"
               onClick={() => void togglePlay()}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#38BDF8] text-black transition-transform hover:scale-105"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF2E54] text-white transition-transform hover:scale-105"
             >
               {trackLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -146,7 +146,7 @@ export function BottomPlayerBar() {
               aria-label="Cycle repeat mode"
               className={cn(
                 "transition-colors",
-                repeat !== "off" ? "text-[#38BDF8]" : "text-[#B3B3B3] hover:text-white"
+                repeat !== "off" ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
               )}
             >
               {repeat === "one" ? (
@@ -194,7 +194,7 @@ export function BottomPlayerBar() {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
               neonMode
-                ? "bg-[#38BDF8] text-black"
+                ? "bg-[#FF2E54] text-white"
                 : "text-[#B3B3B3] hover:bg-[#1F1F1F] hover:text-white"
             )}
           >
@@ -289,7 +289,7 @@ export function BottomPlayerBar() {
                 setNeonMode(true);
               }}
               aria-label="Open Neon Lyrics Mode"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/80 hover:text-[#38BDF8]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/80 hover:text-[#FF2E54]"
             >
               <Mic2 className="h-4 w-4" />
             </button>
@@ -301,7 +301,7 @@ export function BottomPlayerBar() {
                 void togglePlay();
               }}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#38BDF8] text-black"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF2E54] text-white"
             >
               {trackLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

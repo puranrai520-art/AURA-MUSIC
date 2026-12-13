@@ -21,10 +21,10 @@ export type LibraryFilter = "all" | "playlists" | "downloaded" | "artists";
 export type NowPlayingTab = "up-next" | "lyrics" | "related";
 
 export interface PaletteColors {
-  primary: string; // hex e.g. #10F5A8
-  secondary: string; // hex e.g. #22D3EE
-  primaryRgb: string; // "16, 245, 168"
-  secondaryRgb: string; // "34, 211, 238"
+  primary: string; // hex e.g. #FF2E54
+  secondary: string; // hex e.g. #FB7185
+  primaryRgb: string; // "255, 46, 84"
+  secondaryRgb: string; // "251, 113, 133"
 }
 
 export interface LyricWord {

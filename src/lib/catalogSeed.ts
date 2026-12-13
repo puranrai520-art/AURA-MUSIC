@@ -323,7 +323,7 @@ export const VIBE_CARDS = [
     query: "A.R. Rahman",
     mood: "Focus" as const,
     gradient: "from-sky-500/30 via-indigo-900/20 to-[#11141D]",
-    accent: "#38BDF8",
+    accent: "#FF2E54",
   },
 ];
 

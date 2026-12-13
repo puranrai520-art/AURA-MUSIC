@@ -11,7 +11,7 @@ interface AuraLogoProps {
 
 /**
  * Original AURA emblem: luminous obsidian sonic-eclipse monogram
- * with Light Blue (#38BDF8 -> #60A5FA -> #818CF8) aurora horizon.
+ * with Crimson Neon (#FF2E54 -> #FB7185 -> #FDA4AF) aurora horizon.
  */
 export function AuraLogo({
   size = 34,
@@ -26,7 +26,7 @@ export function AuraLogo({
         style={{ width: size, height: size }}
       >
         {pulse && (
-          <span className="absolute -inset-0.5 rounded-xl bg-gradient-to-tr from-[#38BDF8]/40 via-[#60A5FA]/35 to-[#818CF8]/40 blur-md animate-pulse" />
+          <span className="absolute -inset-0.5 rounded-xl bg-gradient-to-tr from-[#FF2E54]/45 via-[#FB7185]/35 to-[#F43F5E]/40 blur-md animate-pulse" />
         )}
         <svg
           width={size}
@@ -38,12 +38,12 @@ export function AuraLogo({
         >
           <defs>
             <linearGradient id="auraBluePrism" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#7DD3FC" />
-              <stop offset="50%" stopColor="#38BDF8" />
-              <stop offset="100%" stopColor="#818CF8" />
+              <stop offset="0%" stopColor="#FDA4AF" />
+              <stop offset="50%" stopColor="#FF2E54" />
+              <stop offset="100%" stopColor="#FB7185" />
             </linearGradient>
             <radialGradient id="auraBlueCoreGlow" cx="50%" cy="35%" r="60%">
-              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.34" />
+              <stop offset="0%" stopColor="#FF2E54" stopOpacity="0.36" />
               <stop offset="100%" stopColor="#090B12" stopOpacity="0" />
             </radialGradient>
           </defs>
@@ -80,7 +80,7 @@ export function AuraLogo({
             strokeWidth="3.4"
             strokeLinecap="round"
           />
-          <circle cx="32" cy="14" r="2.3" fill="#38BDF8" />
+          <circle cx="32" cy="14" r="2.3" fill="#FF2E54" />
         </svg>
       </div>
 

@@ -60,7 +60,7 @@ export function LeftLibraryDock() {
               onClick={() => setCreatePlaylistModalOpen(true)}
               title="Create playlist"
               aria-label="Create playlist"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-[#1F1F1F] hover:text-[#38BDF8]"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-[#1F1F1F] hover:text-[#FF2E54]"
             >
               <Plus className="h-5 w-5" />
             </button>
@@ -74,15 +74,15 @@ export function LeftLibraryDock() {
           className={cn(
             "mb-2.5 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition-colors",
             filter === "queue"
-              ? "bg-[#38BDF8]/15 text-[#38BDF8] ring-1 ring-[#38BDF8]/40"
+              ? "bg-[#FF2E54]/15 text-[#FF2E54] ring-1 ring-[#FF2E54]/40"
               : "bg-[#1A1D26] text-slate-200 hover:bg-[#232734]"
           )}
         >
           <span className="flex items-center gap-2 text-xs font-bold">
-            <ListMusic className="h-4 w-4 text-[#38BDF8]" />
+            <ListMusic className="h-4 w-4 text-[#FF2E54]" />
             <span>Active Queue</span>
           </span>
-          <span className="rounded-full bg-[#38BDF8] px-2 py-0.5 text-[11px] font-extrabold text-black tabular-nums">
+          <span className="rounded-full bg-[#FF2E54] px-2 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
             {queue.length} {queue.length === 1 ? "song" : "songs"}
           </span>
         </button>
@@ -105,7 +105,7 @@ export function LeftLibraryDock() {
               className={cn(
                 "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                 filter === item.id
-                  ? "bg-[#38BDF8] text-black"
+                  ? "bg-[#FF2E54] text-white"
                   : "bg-[#232323] text-white hover:bg-[#2A2A2A]"
               )}
             >
@@ -132,7 +132,7 @@ export function LeftLibraryDock() {
                   <span className="w-4 shrink-0 text-center text-[11px] text-[#B3B3B3] tabular-nums group-hover:hidden">
                     {idx + 1}
                   </span>
-                  <Play className="hidden h-3.5 w-3.5 w-4 shrink-0 fill-[#38BDF8] text-[#38BDF8] group-hover:block" />
+                  <Play className="hidden h-3.5 w-3.5 w-4 shrink-0 fill-[#FF2E54] text-[#FF2E54] group-hover:block" />
                   <img
                     src={tr.artwork}
                     alt={tr.title}
@@ -142,7 +142,7 @@ export function LeftLibraryDock() {
                     <p
                       className={cn(
                         "truncate text-xs font-semibold",
-                        active ? "text-[#38BDF8]" : "text-white"
+                        active ? "text-[#FF2E54]" : "text-white"
                       )}
                     >
                       {tr.title}
@@ -150,7 +150,7 @@ export function LeftLibraryDock() {
                     <p className="truncate text-[11px] text-[#B3B3B3]">{tr.artist}</p>
                   </div>
                   {active ? (
-                    <EqualizerBars playing={isPlaying} color="#38BDF8" />
+                    <EqualizerBars playing={isPlaying} color="#FF2E54" />
                   ) : (
                     <span className="text-[11px] text-[#B3B3B3] tabular-nums">
                       {formatTime(tr.duration)}
@@ -219,7 +219,7 @@ export function LeftLibraryDock() {
                   <button
                     type="button"
                     onClick={() => setCreatePlaylistModalOpen(true)}
-                    className="mt-3 rounded-full bg-[#38BDF8] px-4 py-1.5 text-xs font-bold text-black transition-transform hover:scale-[1.04] hover:bg-[#60A5FA]"
+                    className="mt-3 rounded-full bg-[#FF2E54] px-4 py-1.5 text-xs font-bold text-white transition-transform hover:scale-[1.04] hover:bg-[#FB7185]"
                   >
                     Create playlist
                   </button>

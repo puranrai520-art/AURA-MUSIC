@@ -1,10 +1,10 @@
 import { PaletteColors } from "@/types/music";
 
 const DEFAULT_PALETTE: PaletteColors = {
-  primary: "#10F5A8",
-  secondary: "#22D3EE",
-  primaryRgb: "16, 245, 168",
-  secondaryRgb: "34, 211, 238",
+  primary: "#FF2E54",
+  secondary: "#FB7185",
+  primaryRgb: "255, 46, 84",
+  secondaryRgb: "251, 113, 133",
 };
 
 const paletteCache = new Map<string, PaletteColors>();

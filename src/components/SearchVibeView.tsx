@@ -145,7 +145,7 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
               Top Results
             </h2>
             {loading && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#38BDF8]">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF2E54]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 Searching...
               </span>
@@ -159,7 +159,7 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
               className="flex w-full items-center justify-between rounded-lg bg-[#1F1F1F] p-4 text-left hover:bg-[#282828]"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#38BDF8]/15 text-[#38BDF8]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FF2E54]/15 text-[#FF2E54]">
                   <PlayCircle className="h-5 w-5" />
                 </span>
                 <div>
@@ -169,7 +169,7 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#38BDF8] px-4 py-1.5 text-xs font-bold text-black">
+              <span className="rounded-full bg-[#FF2E54] px-4 py-1.5 text-xs font-bold text-white">
                 Play
               </span>
             </button>

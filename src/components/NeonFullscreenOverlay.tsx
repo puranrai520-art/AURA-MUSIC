@@ -358,7 +358,7 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
                 onClick={() => setShareModalOpen(true)}
                 title="Share Lyrics Card"
                 aria-label="Share Lyrics Card"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white transition-colors hover:bg-black/60 hover:text-[#38BDF8]"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white transition-colors hover:bg-black/60 hover:text-[#FF2E54]"
               >
                 <Share2 className="h-4 w-4" />
               </button>

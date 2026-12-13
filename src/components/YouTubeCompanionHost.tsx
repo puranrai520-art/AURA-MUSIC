@@ -17,6 +17,7 @@ declare global {
           events?: {
             onReady?: (ev: { target: YTPlayerInstance }) => void;
             onStateChange?: (ev: { data: number }) => void;
+            onError?: (ev: { data: number }) => void;
           };
         }
       ) => YTPlayerInstance;
@@ -76,6 +77,12 @@ export function YouTubeCompanionHost() {
               usePlayerStore.setState({ isPlaying: true });
             } else if (ev.data === 2) {
               usePlayerStore.setState({ isPlaying: false });
+            }
+          },
+          onError: (ev) => {
+            const curr = usePlayerStore.getState().currentTrackId;
+            if (curr) {
+              void usePlayerStore.getState().recoverFromPlaybackError(curr, ev.data);
             }
           },
         },

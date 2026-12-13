@@ -215,23 +215,23 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
 
   return (
     <>
-      <header className="flex w-full items-center justify-between gap-3">
+      <header className="flex w-full flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-3">
         {/* Left: Brand Logo */}
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="order-1 flex shrink-0 items-center gap-3">
           <button
             type="button"
             onClick={() => setActiveView("home")}
             aria-label="AURA Home"
             className="flex items-center"
           >
-            <AuraLogo size={34} pulse={isPlaying} showWordmark />
+            <AuraLogo size={32} pulse={isPlaying} showWordmark />
           </button>
         </div>
 
-        {/* Center: Home Circle + Search Pill + Live Autocomplete Dropdown */}
+        {/* Center: Home Circle + Search Pill + Live Autocomplete Dropdown (Full-width row on mobile) */}
         <div
           ref={searchBoxRef}
-          className="relative flex min-w-0 flex-1 items-center justify-center gap-2"
+          className="relative order-3 flex w-full min-w-0 items-center justify-center gap-2 sm:order-2 sm:w-auto sm:flex-1"
         >
           <button
             type="button"
@@ -240,15 +240,15 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "hidden h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors lg:flex",
               activeView === "home"
-                ? "bg-[#282828] text-[#38BDF8]"
+                ? "bg-[#282828] text-[#FF2E54]"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
             <Home className="h-5 w-5" />
           </button>
 
-          <div className="relative w-full max-w-[480px] min-w-0">
-            <div className="flex h-11 w-full items-center gap-2.5 rounded-full bg-[#1F1F1F] px-3.5 transition-colors focus-within:bg-[#2A2A2A] focus-within:ring-2 focus-within:ring-[#38BDF8]/80 hover:bg-[#282828]">
+          <div className="relative w-full max-w-none min-w-0 sm:max-w-[480px]">
+            <div className="flex h-10 w-full items-center gap-2 rounded-full bg-[#1F1F1F] px-3.5 transition-colors focus-within:bg-[#2A2A2A] focus-within:ring-2 focus-within:ring-[#FF2E54]/80 hover:bg-[#282828] sm:h-11 sm:gap-2.5">
               <Search className="h-4 w-4 shrink-0 text-[#B3B3B3]" />
               <input
                 type="text"
@@ -302,7 +302,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                 onClick={startHumVoiceSearch}
                 aria-label="Hum or Voice Search"
                 title="Voice / Hum Search"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-[#38BDF8]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-[#FF2E54]"
               >
                 <AudioWaveform className="h-4 w-4" />
               </button>
@@ -312,7 +312,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             {showSuggestBox && (
               <div
                 data-testid="search-suggestions-dropdown"
-                className="thin-scrollbar absolute left-0 right-0 top-12 z-40 max-h-[380px] overflow-y-auto rounded-2xl border border-white/10 bg-[#151821] p-2 shadow-2xl backdrop-blur-xl"
+                className="thin-scrollbar absolute left-0 right-0 top-11 z-40 max-h-[380px] overflow-y-auto rounded-2xl border border-white/10 bg-[#151821] p-2 shadow-2xl backdrop-blur-xl sm:top-12"
               >
                 {matchedArtists.length > 0 && (
                   <div className="mb-1.5">
@@ -336,7 +336,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                         />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-bold text-white">{ar.name}</p>
-                          <p className="text-[11px] text-[#38BDF8]">Artist</p>
+                          <p className="text-[11px] text-[#FB7185]">Artist</p>
                         </div>
                       </button>
                     ))}
@@ -371,7 +371,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                             {tr.artist}
                           </p>
                         </div>
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#38BDF8] text-black opacity-90 group-hover:scale-105">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FF2E54] text-white opacity-95 group-hover:scale-105">
                           <Play className="h-3.5 w-3.5 fill-current translate-x-[0.5px]" />
                         </span>
                       </button>
@@ -394,7 +394,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                           setActiveView("search");
                           onSearchSubmit?.(sug);
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-200 hover:bg-white/[0.07] hover:text-[#38BDF8]"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-200 hover:bg-white/[0.07] hover:text-[#FB7185]"
                       >
                         <Search className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
                         <span className="truncate">{sug}</span>
@@ -407,8 +407,8 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
           </div>
         </div>
 
-        {/* Right: Light Blue Actions */}
-        <div className="flex shrink-0 items-center gap-2">
+        {/* Right: Crimson Neon Actions */}
+        <div className="order-2 flex shrink-0 items-center gap-1.5 sm:order-3 sm:gap-2">
           <button
             type="button"
             onClick={() => setSleepModalOpen(true)}
@@ -417,7 +417,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "relative flex h-9 w-9 items-center justify-center rounded-full transition-colors",
               sleepTimerEndsAt
-                ? "bg-[#38BDF8] text-black"
+                ? "bg-[#FF2E54] text-white shadow-[0_0_16px_rgba(255,46,84,0.4)]"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -432,7 +432,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-full transition-colors",
               syncHandle
-                ? "bg-[#38BDF8]/15 text-[#38BDF8] ring-1 ring-[#38BDF8]/40"
+                ? "bg-[#FF2E54]/15 text-[#FB7185] ring-1 ring-[#FF2E54]/45"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -447,7 +447,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-full transition-colors",
               activeView === "history"
-                ? "bg-[#38BDF8] text-black"
+                ? "bg-[#FF2E54] text-white shadow-[0_0_16px_rgba(255,46,84,0.4)]"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -461,7 +461,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "hidden h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors md:inline-flex",
               activeView === "downloads"
-                ? "bg-[#38BDF8] text-black"
+                ? "bg-[#FF2E54] text-white shadow-[0_0_16px_rgba(255,46,84,0.4)]"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -472,9 +472,9 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
           <button
             type="button"
             onClick={() => setNeonMode(true)}
-            className="hidden h-9 items-center gap-1.5 rounded-full bg-[#38BDF8] px-4 text-xs font-bold text-black transition-transform hover:scale-[1.03] hover:bg-[#60A5FA] sm:inline-flex"
+            className="hidden h-9 items-center gap-1.5 rounded-full bg-[#FF2E54] px-4 text-xs font-bold text-white shadow-[0_0_20px_rgba(255,46,84,0.4)] transition-transform hover:scale-[1.03] hover:bg-[#FB7185] sm:inline-flex"
           >
-            <Sparkles className="h-3.5 w-3.5 text-black" />
+            <Sparkles className="h-3.5 w-3.5 text-white" />
             <span>Neon Lyrics</span>
           </button>
 
@@ -502,7 +502,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className="w-full max-w-sm rounded-2xl bg-[#181818] p-6 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#38BDF8]/15 text-[#38BDF8]">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#FF2E54]/15 text-[#FF2E54]">
               <AudioWaveform className={cn("h-7 w-7", listening && "animate-pulse")} />
             </div>
             <h3 className="font-display text-lg font-bold text-white">
@@ -516,7 +516,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
               {waveBars.map((val, i) => (
                 <span
                   key={i}
-                  className="w-1.5 rounded-full bg-[#38BDF8] transition-all duration-75"
+                  className="w-1.5 rounded-full bg-[#FF2E54] transition-all duration-75"
                   style={{ height: `${Math.round(val * 44)}px` }}
                 />
               ))}

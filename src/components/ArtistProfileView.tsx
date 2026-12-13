@@ -105,12 +105,12 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
           <img
             src={artist.avatar}
             alt={artist.name}
-            className="h-28 w-28 shrink-0 rounded-full border-2 border-[#38BDF8]/60 object-cover shadow-[0_0_32px_rgba(56,189,248,0.3)] sm:h-36 sm:w-36"
+            className="h-28 w-28 shrink-0 rounded-full border-2 border-[#FF2E54]/60 object-cover shadow-[0_0_32px_rgba(255, 46, 84,0.3)] sm:h-36 sm:w-36"
           />
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#60A5FA]">
-              {artist.verified && <BadgeCheck className="h-4 w-4 fill-[#38BDF8]/20 text-[#38BDF8]" />}
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FB7185]">
+              {artist.verified && <BadgeCheck className="h-4 w-4 fill-[#FF2E54]/20 text-[#FF2E54]" />}
               <span>Verified Artist · {artist.genre}</span>
             </div>
             <h1 className="font-display mt-1 truncate text-3xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-5xl">
@@ -128,7 +128,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
                 type="button"
                 disabled={topTracks.length === 0}
                 onClick={() => topTracks[0] && void playTrack(topTracks[0], topTracks)}
-                className="accent-gradient inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-[#07090E] shadow-[0_0_24px_rgba(56,189,248,0.35)] transition-transform hover:scale-[1.03] disabled:opacity-40"
+                className="accent-gradient inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-[0_0_24px_rgba(255, 46, 84,0.35)] transition-transform hover:scale-[1.03] disabled:opacity-40"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 Play Top Songs
@@ -157,7 +157,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-bold transition-all",
                   isFollowed
-                    ? "border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8]"
+                    ? "border-[#FF2E54]/50 bg-[#FF2E54]/15 text-[#FF2E54]"
                     : "border-white/15 bg-black/40 text-white hover:border-white/35"
                 )}
               >
@@ -183,7 +183,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-[#F8FAFC]">Songs</h2>
           {loading && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#38BDF8]">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#FF2E54]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Loading discography...
             </span>
@@ -242,7 +242,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
                     alt={item.album}
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
-                  <span className="accent-gradient absolute bottom-2 right-2 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full text-[#07090E] opacity-0 shadow-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+                  <span className="accent-gradient absolute bottom-2 right-2 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full text-white opacity-0 shadow-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
                     <Play className="h-4 w-4 fill-current translate-x-[1px]" />
                   </span>
                 </div>

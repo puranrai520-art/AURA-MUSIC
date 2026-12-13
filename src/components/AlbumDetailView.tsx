@@ -108,7 +108,7 @@ export function AlbumDetailView({ onToast }: AlbumDetailViewProps) {
         />
 
         <div className="min-w-0 flex-1">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#FF2E54]">
             <Disc3 className="h-3.5 w-3.5" />
             Album
           </span>
@@ -130,7 +130,7 @@ export function AlbumDetailView({ onToast }: AlbumDetailViewProps) {
               disabled={albumTracks.length === 0}
               onClick={() => albumTracks[0] && void playTrack(albumTracks[0], albumTracks)}
               aria-label="Play Album"
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#38BDF8] text-black shadow-lg transition-transform hover:scale-105 disabled:opacity-40"
+              className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF2E54] text-white shadow-lg transition-transform hover:scale-105 disabled:opacity-40"
             >
               <Play className="h-5 w-5 fill-current translate-x-[1px]" />
             </button>
@@ -170,7 +170,7 @@ export function AlbumDetailView({ onToast }: AlbumDetailViewProps) {
             {albumTracks.length === 1 ? "Track" : "Tracks"}
           </h2>
           {loading && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#38BDF8]">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF2E54]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               Loading full album...
             </span>

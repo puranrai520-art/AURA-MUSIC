@@ -2,7 +2,7 @@
 
 export function EqualizerBars({
   playing = true,
-  color = "#10F5A8",
+  color = "#FF2E54",
 }: {
   playing?: boolean;
   color?: string;

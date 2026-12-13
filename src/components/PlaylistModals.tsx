@@ -7,12 +7,12 @@ import { cn } from "@/lib/format";
 import { usePlayerStore } from "@/store/usePlayerStore";
 
 const ACCENT_SWATCHES = [
-  "#10F5A8",
-  "#22D3EE",
+  "#FF2E54",
+  "#FB7185",
   "#A855F7",
   "#F43F5E",
   "#F59E0B",
-  "#38BDF8",
+  "#FF2E54",
 ];
 
 interface PlaylistModalsProps {
@@ -81,7 +81,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
             >
               <div className="flex items-center justify-between pb-4">
                 <div className="flex items-center gap-2.5">
-                  <span className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-[#07090E]">
+                  <span className="accent-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white">
                     <ListPlus className="h-4 w-4 stroke-[2.5]" />
                   </span>
                   <div>
@@ -115,7 +115,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. 2AM Neon Drive"
-                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#10F5A8]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
                   />
                 </div>
 
@@ -129,7 +129,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Late-night synth, lo-fi & deep bass"
-                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#10F5A8]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
                   />
                 </div>
 
@@ -167,7 +167,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                 </button>
                 <button
                   type="submit"
-                  className="accent-gradient rounded-full px-5 py-2 text-xs font-bold text-[#07090E] shadow-[0_0_24px_rgba(16,245,168,0.35)]"
+                  className="accent-gradient rounded-full px-5 py-2 text-xs font-bold text-white shadow-[0_0_24px_rgba(255, 46, 84,0.35)]"
                 >
                   Create Playlist
                 </button>
@@ -230,11 +230,11 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                   value={quickName}
                   onChange={(e) => setQuickName(e.target.value)}
                   placeholder="New playlist name..."
-                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#07090E]/80 px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#10F5A8]/60 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#07090E]/80 px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="accent-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#07090E]"
+                  className="accent-gradient flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
                   aria-label="Create and add"
                 >
                   <Plus className="h-4 w-4 stroke-[2.5]" />
@@ -260,7 +260,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                       className={cn(
                         "flex w-full items-center gap-3 rounded-xl border p-2 text-left transition-colors",
                         hasTrack
-                          ? "border-[#10F5A8]/40 bg-[#10F5A8]/10"
+                          ? "border-[#FF2E54]/40 bg-[#FF2E54]/10"
                           : "border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.07]"
                       )}
                     >
@@ -279,7 +279,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                         className={cn(
                           "flex h-6 w-6 items-center justify-center rounded-full border",
                           hasTrack
-                            ? "border-[#10F5A8] bg-[#10F5A8] text-[#07090E]"
+                            ? "border-[#FF2E54] bg-[#FF2E54] text-white"
                             : "border-white/20 text-transparent"
                         )}
                       >

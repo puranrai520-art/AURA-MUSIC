@@ -1,3 +1,4 @@
+import { notifyNativePaused, requestNativePlay } from "@/lib/nativeAudioBridge";
 import { AudioMetrics, Track } from "@/types/music";
 
 type TimeCallback = (time: number, duration: number) => void;
@@ -26,6 +27,10 @@ class AudioEngine {
 
   private ytPlayer: YTPlayerInstance | null = null;
   private activeSource: Track["source"] | null = null;
+  private activeTrackMeta: { title: string; artist: string } = {
+    title: "AURA Music",
+    artist: "Streaming",
+  };
   private currentBpm = 108;
   private beatPulse = 0;
   private prevBass = 0;
@@ -138,7 +143,12 @@ class AudioEngine {
 
   public async loadAndPlay(track: Track, streamUrl: string, autoplay = true) {
     this.activeSource = track.source;
+    this.activeTrackMeta = { title: track.title, artist: track.artist };
     this.currentBpm = track.bpm || 108;
+
+    if (autoplay) {
+      void requestNativePlay(track.title, track.artist);
+    }
 
     if (track.source === "youtube") {
       if (this.audio) {
@@ -177,6 +187,7 @@ class AudioEngine {
   }
 
   public async play() {
+    void requestNativePlay(this.activeTrackMeta.title, this.activeTrackMeta.artist);
     if (this.activeSource === "youtube") {
       this.ytPlayer?.playVideo();
       this.onPlayStateChange?.(true);
@@ -194,6 +205,7 @@ class AudioEngine {
   }
 
   public pause() {
+    void notifyNativePaused(this.activeTrackMeta.title, this.activeTrackMeta.artist);
     if (this.activeSource === "youtube") {
       this.ytPlayer?.pauseVideo();
       this.onPlayStateChange?.(false);
@@ -325,7 +337,7 @@ class AudioEngine {
       navigator.mediaSession.metadata = new MediaMetadata({
         title: track.title,
         artist: track.artist,
-        album: track.album || "AETHER",
+        album: track.album || "AURA",
         artwork: track.artwork
           ? [
               { src: track.artwork, sizes: "192x192", type: "image/png" },

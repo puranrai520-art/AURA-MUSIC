@@ -69,7 +69,7 @@ export function TrackRow({
       {typeof index === "number" && (
         <span className="hidden w-5 shrink-0 text-center text-sm font-medium text-[#B3B3B3] tabular-nums sm:inline-flex sm:justify-center">
           {isActive ? (
-            <EqualizerBars playing={isPlaying} color="#38BDF8" />
+            <EqualizerBars playing={isPlaying} color="#FF2E54" />
           ) : (
             <span className="group-hover:hidden">{index + 1}</span>
           )}
@@ -104,7 +104,7 @@ export function TrackRow({
         <p
           className={cn(
             "truncate text-sm font-semibold leading-tight",
-            isActive ? "text-[#38BDF8]" : "text-white"
+            isActive ? "text-[#FF2E54]" : "text-white"
           )}
         >
           {track.title}
@@ -136,7 +136,7 @@ export function TrackRow({
           className={cn(
             "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
             isLiked
-              ? "text-[#38BDF8]"
+              ? "text-[#FF2E54]"
               : "text-[#B3B3B3] opacity-80 hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
           )}
         >
@@ -152,12 +152,12 @@ export function TrackRow({
             className={cn(
               "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
               isDownloaded
-                ? "text-[#38BDF8]"
+                ? "text-[#FF2E54]"
                 : "text-[#B3B3B3] opacity-80 hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
             )}
           >
             {isDownloading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-[#38BDF8]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#FF2E54]" />
             ) : isDownloaded ? (
               <Check className="h-4 w-4" />
             ) : (

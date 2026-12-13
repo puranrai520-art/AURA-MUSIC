@@ -30,7 +30,7 @@ export function HistoryView({ onToast }: HistoryViewProps) {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 rounded-xl bg-gradient-to-b from-white/[0.08] to-transparent p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#38BDF8]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF2E54]">
             <Clock className="h-3.5 w-3.5" />
             <span className="tabular-nums">{history.length} Recently Played</span>
           </span>
@@ -47,7 +47,7 @@ export function HistoryView({ onToast }: HistoryViewProps) {
             type="button"
             disabled={tracks.length === 0}
             onClick={() => tracks[0] && void playTrack(tracks[0], tracks)}
-            className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-5 py-2.5 text-xs font-bold text-black transition-transform hover:scale-[1.03] disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-full bg-[#FF2E54] px-5 py-2.5 text-xs font-bold text-white transition-transform hover:scale-[1.03] disabled:opacity-40"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             Play Recent

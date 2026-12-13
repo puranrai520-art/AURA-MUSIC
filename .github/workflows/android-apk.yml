@@ -1,0 +1,48 @@
+name: Build AURA Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "Live Vercel HTTPS URL (e.g. https://aura-music-xyz.vercel.app)"
+        required: true
+        type: string
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync Capacitor Android with Live URL
+        env:
+          AURA_CAPACITOR_URL: ${{ inputs.server_url }}
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload AURA APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AURA-Music-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

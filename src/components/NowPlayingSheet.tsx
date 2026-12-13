@@ -150,9 +150,9 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                   setNowPlayingOpen(false);
                   setNeonMode(true);
                 }}
-                className="flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-[#94A3B8] transition-colors hover:text-[#10F5A8]"
+                className="flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-semibold text-[#94A3B8] transition-colors hover:text-[#FF2E54]"
               >
-                <Sparkles className="h-3 w-3 text-[#10F5A8]" />
+                <Sparkles className="h-3 w-3 text-[#FF2E54]" />
                 Neon Lyrics
               </button>
             </div>
@@ -163,7 +163,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 onClick={() => setShareModalOpen(true)}
                 title="Share Lyrics Card"
                 aria-label="Share Lyrics Card"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-slate-200 hover:text-[#38BDF8]"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-slate-200 hover:text-[#FF2E54]"
               >
                 <Share2 className="h-4 w-4" />
               </button>
@@ -172,7 +172,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 onClick={() => lrcInputRef.current?.click()}
               title="Import .lrc lyrics file"
               aria-label="Import .lrc lyrics"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-slate-200 hover:text-[#10F5A8]"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-slate-200 hover:text-[#FF2E54]"
             >
               <FileText className="h-4 w-4" />
             </button>
@@ -226,7 +226,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                         tracks: [currentTrack],
                       });
                     }}
-                    className="mt-0.5 block max-w-full truncate text-left text-xs font-semibold text-[#38BDF8] hover:underline"
+                    className="mt-0.5 block max-w-full truncate text-left text-xs font-semibold text-[#FF2E54] hover:underline"
                   >
                     Album: {currentTrack.album}
                   </button>
@@ -239,7 +239,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                   aria-label="Like track"
                   className={cn(
                     "flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05]",
-                    isLiked ? "text-[#10F5A8]" : "text-slate-300"
+                    isLiked ? "text-[#FF2E54]" : "text-slate-300"
                   )}
                 >
                   <Heart className={cn("h-5 w-5", isLiked && "fill-current")} />
@@ -254,11 +254,11 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                     aria-label="Download offline"
                     className={cn(
                       "flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05]",
-                      isDownloaded ? "text-[#22D3EE]" : "text-slate-300"
+                      isDownloaded ? "text-[#FB7185]" : "text-slate-300"
                     )}
                   >
                     {isDownloading ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[#10F5A8]" />
+                      <Loader2 className="h-4 w-4 animate-spin text-[#FF2E54]" />
                     ) : isDownloaded ? (
                       <Check className="h-5 w-5" />
                     ) : (
@@ -305,7 +305,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 type="button"
                 onClick={toggleShuffle}
                 aria-label="Shuffle"
-                className={cn(shuffle ? "text-[#10F5A8]" : "text-[#94A3B8]")}
+                className={cn(shuffle ? "text-[#FF2E54]" : "text-[#94A3B8]")}
               >
                 <Shuffle className="h-5 w-5" />
               </button>
@@ -321,7 +321,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 type="button"
                 onClick={() => void togglePlay()}
                 aria-label={isPlaying ? "Pause" : "Play"}
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#38BDF8] text-[#07090E] shadow-[0_0_28px_rgba(0,245,184,0.45)]"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FF2E54] text-white shadow-[0_0_28px_rgba(255, 46, 84,0.45)]"
               >
                 {trackLoading ? (
                   <Loader2 className="h-6 w-6 animate-spin" />
@@ -343,7 +343,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 type="button"
                 onClick={cycleRepeat}
                 aria-label="Repeat"
-                className={cn(repeat !== "off" ? "text-[#22D3EE]" : "text-[#94A3B8]")}
+                className={cn(repeat !== "off" ? "text-[#FB7185]" : "text-[#94A3B8]")}
               >
                 {repeat === "one" ? (
                   <Repeat1 className="h-5 w-5" />
@@ -360,10 +360,10 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 setNowPlayingOpen(false);
                 setNeonMode(true);
               }}
-              className="mt-4 flex w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-left transition-colors hover:border-[#10F5A8]/40"
+              className="mt-4 flex w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-2.5 text-left transition-colors hover:border-[#FF2E54]/40"
             >
               <p className="truncate text-xs font-medium text-slate-200">{previewLine}</p>
-              <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#10F5A8]">
+              <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#FF2E54]">
                 Neon
               </span>
             </button>
@@ -447,7 +447,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                       onClick={toggleAutoplaySimilar}
                       className={cn(
                         "relative h-6 w-11 rounded-full transition-colors",
-                        autoplaySimilar ? "bg-[#10F5A8]" : "bg-white/15"
+                        autoplaySimilar ? "bg-[#FF2E54]" : "bg-white/15"
                       )}
                     >
                       <span
@@ -474,7 +474,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                           className={cn(
                             "flex items-center gap-2.5 rounded-xl border p-2 transition-colors",
                             active
-                              ? "border-[#10F5A8]/35 bg-white/[0.08]"
+                              ? "border-[#FF2E54]/35 bg-white/[0.08]"
                               : "border-transparent bg-white/[0.02] hover:bg-white/[0.05]"
                           )}
                         >
@@ -527,7 +527,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                         setNowPlayingOpen(false);
                         setNeonMode(true);
                       }}
-                      className="rounded-full bg-[#10F5A8]/15 px-3 py-1 text-[11px] font-bold text-[#10F5A8]"
+                      className="rounded-full bg-[#FF2E54]/15 px-3 py-1 text-[11px] font-bold text-[#FF2E54]"
                     >
                       Open Neon Fullscreen
                     </button>
