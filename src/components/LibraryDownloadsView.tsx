@@ -8,8 +8,8 @@ import { usePlayerStore } from "@/store/usePlayerStore";
 import { AuraLoaderVariant } from "@/types/music";
 
 const LOADER_SAMPLES: Array<{ id: AuraLoaderVariant; name: string; tag: string }> = [
+  { id: "orbital", name: "Orbital Vinyl Pulse", tag: "Default · Spinning Neon Vinyl" },
   { id: "waveform", name: "Liquid EQ Wave", tag: "Spring Crimson Bars" },
-  { id: "orbital", name: "Orbital Vinyl Pulse", tag: "Spinning Neon Eclipse" },
   { id: "prism", name: "Neon Eclipse Prism", tag: "Rotating Cyber Halo" },
 ];
 

@@ -19,7 +19,7 @@ interface AuraLoaderProps {
  * 3) prism    - Rotating neon eclipse halo around AURA pulse core
  */
 export function AuraLoader({
-  variant = "waveform",
+  variant = "orbital",
   label,
   compact = false,
   className,
@@ -29,13 +29,20 @@ export function AuraLoader({
     return (
       <div className={cn("inline-flex items-center gap-2.5", className)}>
         <div className={cn("relative flex items-center justify-center", size)}>
+          {!compact && (
+            <motion.span
+              animate={{ scale: [0.92, 1.18, 0.92], opacity: [0.35, 0.75, 0.35] }}
+              transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
+              className="absolute -inset-1 rounded-full bg-[#FF2E54]/20 blur-md"
+            />
+          )}
           <motion.span
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 1.15, ease: "linear" }}
             className="absolute inset-0 rounded-full"
             style={{
               background:
-                "conic-gradient(from 0deg, rgba(255,46,84,0) 0%, #FF2E54 65%, #FDA4AF 90%, rgba(255,46,84,0) 100%)",
+                "conic-gradient(from 0deg, rgba(255,46,84,0) 0%, #FF2E54 60%, #FDA4AF 88%, rgba(255,46,84,0) 100%)",
               padding: compact ? "2px" : "2.5px",
               WebkitMask:
                 "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
@@ -43,15 +50,23 @@ export function AuraLoader({
               maskComposite: "exclude",
             }}
           />
+          {/* Obsidian Vinyl Disc & Grooves */}
           <span
             className={cn(
-              "rounded-full bg-[#11131A] shadow-[0_0_12px_rgba(255,46,84,0.45)]",
-              compact ? "h-2 w-2 bg-[#FF2E54]" : "h-5 w-5 border border-[#FF2E54]/40"
+              "relative flex items-center justify-center rounded-full bg-[#090B11] shadow-[0_0_14px_rgba(255,46,84,0.4)]",
+              compact ? "h-3.5 w-3.5" : "h-9 w-9 border border-white/10"
             )}
-          />
-          {!compact && (
-            <span className="absolute h-2 w-2 rounded-full bg-[#FF2E54] shadow-[0_0_10px_#FF2E54]" />
-          )}
+          >
+            {!compact && (
+              <span className="absolute inset-1.5 rounded-full border border-white/[0.08]" />
+            )}
+            <span
+              className={cn(
+                "rounded-full bg-[#FF2E54] shadow-[0_0_10px_#FF2E54]",
+                compact ? "h-1.5 w-1.5" : "h-2.5 w-2.5"
+              )}
+            />
+          </span>
         </div>
         {label && (
           <span className="text-xs font-semibold tracking-wide text-[#FDA4AF]">{label}</span>
