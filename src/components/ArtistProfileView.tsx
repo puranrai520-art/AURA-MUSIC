@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, BadgeCheck, Loader2, Play, Shuffle, UserCheck, UserPlus } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Play, Shuffle, UserCheck, UserPlus } from "lucide-react";
+import { AuraLoader } from "@/components/AuraLoader";
 import { TrackRow } from "@/components/TrackRow";
 import { cn } from "@/lib/format";
 import { fetchArtistTracks } from "@/lib/providers";
@@ -17,6 +18,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
   const activeArtistId = usePlayerStore((s) => s.activeArtistId);
   const artists = usePlayerStore((s) => s.artists);
   const catalog = usePlayerStore((s) => s.catalog);
+  const loaderStyle = usePlayerStore((s) => s.loaderStyle);
   const followedArtistIds = usePlayerStore((s) => s.followedArtistIds);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
   const toggleFollowArtist = usePlayerStore((s) => s.toggleFollowArtist);
@@ -183,10 +185,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-[#F8FAFC]">Songs</h2>
           {loading && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#FF2E54]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Loading discography...
-            </span>
+            <AuraLoader variant={loaderStyle} compact label="Loading discography..." />
           )}
         </div>
 

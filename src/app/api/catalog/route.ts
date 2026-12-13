@@ -71,6 +71,78 @@ const FEATURED_ARTISTS: Array<{
     bio: "Genre-bending Indian rapper and melodic storyteller crafting chart-topping late-night anthems.",
   },
   {
+    name: "Kumar Sanu",
+    genre: "90s Bollywood · Melody",
+    listeners: "22.8M monthly listeners",
+    bio: "King of 90s Bollywood melody known for evergreen hits across DDLJ, Aashiqui, and Saajan.",
+  },
+  {
+    name: "Udit Narayan",
+    genre: "90s Bollywood · Classics",
+    listeners: "21.5M monthly listeners",
+    bio: "Legendary playback voice behind 90s & 2000s Hindi cinema classics.",
+  },
+  {
+    name: "Lata Mangeshkar",
+    genre: "Evergreen Hindi · 90s",
+    listeners: "19.6M monthly listeners",
+    bio: "The Nightingale of India whose timeless voice defined generations of Hindi cinema.",
+  },
+  {
+    name: "Kishore Kumar",
+    genre: "Retro Bollywood · Evergreen",
+    listeners: "18.4M monthly listeners",
+    bio: "Unmatched Bollywood legend behind soulful melodies and timeless retro grooves.",
+  },
+  {
+    name: "Sonu Nigam",
+    genre: "Bollywood · Soul",
+    listeners: "23.1M monthly listeners",
+    bio: "Versatile Indian playback icon celebrated for Kal Ho Naa Ho and timeless romantic ballads.",
+  },
+  {
+    name: "Shreya Ghoshal",
+    genre: "Bollywood · Classical",
+    listeners: "31.2M monthly listeners",
+    bio: "India's celebrated vocalist crafting timeless romantic & classical cinema hits.",
+  },
+  {
+    name: "Sidhu Moose Wala",
+    genre: "Punjabi · Hip-Hop",
+    listeners: "27.4M monthly listeners",
+    bio: "Iconic Punjabi lyricist and powerhouse behind timeless anthems like 295 and The Last Ride.",
+  },
+  {
+    name: "Atif Aslam",
+    genre: "Hindi Rock · Soul",
+    listeners: "25.9M monthly listeners",
+    bio: "Powerhouse vocalist renowned for Tera Hone Laga Hoon and soulful acoustic anthems.",
+  },
+  {
+    name: "Shubh",
+    genre: "Punjabi · Trap",
+    listeners: "20.4M monthly listeners",
+    bio: "Bass-heavy Punjabi chart-topper behind Cheques, Still Rollin, and No Love.",
+  },
+  {
+    name: "Dua Lipa",
+    genre: "English Pop · Dance",
+    listeners: "74.2M monthly listeners",
+    bio: "Grammy-winning global pop icon blending disco basslines with stadium hooks.",
+  },
+  {
+    name: "Ed Sheeran",
+    genre: "English Pop · Acoustic",
+    listeners: "82.6M monthly listeners",
+    bio: "Chart-topping singer-songwriter known for Shape of You, Perfect, and Sapphire.",
+  },
+  {
+    name: "Coldplay",
+    genre: "Alternative · Stadium Rock",
+    listeners: "89.1M monthly listeners",
+    bio: "Atmospheric stadium icons behind Viva La Vida, Yellow, and A Sky Full of Stars.",
+  },
+  {
     name: "The Weeknd",
     genre: "Synth-Pop · R&B",
     listeners: "112M monthly listeners",
@@ -84,8 +156,12 @@ const FEATURED_ARTISTS: Array<{
   },
 ];
 
-function mapGenreToMoods(genre = ""): MoodFilter[] {
+function mapGenreToMoods(genre = "", artist = ""): MoodFilter[] {
   const g = genre.toLowerCase();
+  const a = artist.toLowerCase();
+  if (/kumar sanu|udit narayan|alka yagnik|lata mangeshkar|kishore kumar|sonu nigam/.test(a)) {
+    return ["90s Gold", "Chill"];
+  }
   if (/hip|rap|dance|electronic|pop|punjabi/.test(g)) return ["Energize", "Workout"];
   if (/acoustic|soundtrack|classical|ambient/.test(g)) return ["Chill", "Focus"];
   return ["Late Night", "Chill"];
@@ -116,9 +192,57 @@ async function fetchDeezerArtistPhoto(name: string): Promise<string | null> {
       data?: Array<{ picture_xl?: string; picture_big?: string; picture_medium?: string }>;
     };
     const item = json.data?.[0];
-    return item?.picture_xl || item?.picture_big || item?.picture_medium || null;
+    const url = item?.picture_xl || item?.picture_big || item?.picture_medium || null;
+    if (!url || url.includes("/artist//")) return null;
+    return url;
   } catch {
     return null;
+  }
+}
+
+async function searchDynamicArtists(query: string): Promise<ArtistProfile[]> {
+  try {
+    const res = await fetch(
+      `https://api.deezer.com/search/artist?q=${encodeURIComponent(query)}&limit=5`,
+      { signal: AbortSignal.timeout(4000) }
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as {
+      data?: Array<{
+        id?: number;
+        name?: string;
+        picture_xl?: string;
+        picture_big?: string;
+        nb_fan?: number;
+      }>;
+    };
+    const out: ArtistProfile[] = [];
+    for (const item of json.data || []) {
+      if (!item.name) continue;
+      const custom = CUSTOM_ARTIST_PHOTOS[item.name];
+      const pic = custom || item.picture_xl || item.picture_big || "";
+      if (!pic || pic.includes("/artist//")) continue;
+      const fans = item.nb_fan || 0;
+      const listeners =
+        fans >= 1_000_000
+          ? `${(fans / 1_000_000).toFixed(1)}M fans`
+          : fans >= 1_000
+            ? `${Math.round(fans / 1_000)}K fans`
+            : "Verified Artist";
+      out.push({
+        id: `artist-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        name: item.name,
+        avatar: pic,
+        banner: pic,
+        verified: true,
+        genre: "Artist · AURA Catalog",
+        monthlyListeners: listeners,
+        bio: `Top songs, albums & synced Neon lyrics for ${item.name}.`,
+      });
+    }
+    return out;
+  } catch {
+    return [];
   }
 }
 
@@ -144,7 +268,7 @@ async function fetchItunesTracks(term: string, limit = 8): Promise<Track[]> {
         source: "itunes",
         streamUrl: r.previewUrl!,
         canDownload: false,
-        moods: mapGenreToMoods(r.primaryGenreName),
+        moods: mapGenreToMoods(r.primaryGenreName, r.artistName),
         genre: r.primaryGenreName || "Pop",
         qualityLabel: "AAC Preview",
       }));
@@ -181,7 +305,7 @@ async function fetchItunesAlbumTracks(
             source: "itunes" as const,
             streamUrl: r.previewUrl!,
             canDownload: false,
-            moods: mapGenreToMoods(r.primaryGenreName),
+            moods: mapGenreToMoods(r.primaryGenreName, r.artistName || artistName),
             genre: r.primaryGenreName || "Pop",
             qualityLabel: "AAC Preview",
           }));
@@ -213,8 +337,22 @@ export async function GET(req: NextRequest) {
 
   const albumParam = sanitizeSearchQuery(req.nextUrl.searchParams.get("album"), 80);
   const collectionIdParam = sanitizeSearchQuery(req.nextUrl.searchParams.get("collectionId"), 24);
+  const findArtistParam = sanitizeSearchQuery(req.nextUrl.searchParams.get("findArtist"), 60);
   const artistParam = sanitizeSearchQuery(req.nextUrl.searchParams.get("artist"), 60);
   const queryParam = sanitizeSearchQuery(req.nextUrl.searchParams.get("q"), 80);
+
+  if (findArtistParam) {
+    const cacheKey = `cat:v1:findArtist:${findArtistParam.toLowerCase()}`;
+    const cached = await getCachedJson<ArtistProfile[]>(cacheKey);
+    if (cached) return NextResponse.json({ artists: cached, cached: true });
+
+    const artists = await coalesceRequest(cacheKey, async () => {
+      const list = await searchDynamicArtists(findArtistParam);
+      if (list.length > 0) await setCachedJson(cacheKey, list, 12 * 3600);
+      return list;
+    });
+    return NextResponse.json({ artists });
+  }
 
   if (albumParam) {
     const cacheKey = `cat:v1:album:${collectionIdParam || albumParam.toLowerCase()}:${artistParam.toLowerCase()}`;
@@ -255,7 +393,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ tracks });
   }
 
-  const homeKey = "cat:v3:home";
+  const homeKey = "cat:v4:home";
   const cachedHome = await getCachedJson<{ tracks: Track[]; artists: ArtistProfile[] }>(homeKey);
   if (cachedHome) {
     return NextResponse.json({ ...cachedHome, cached: true });
@@ -263,7 +401,7 @@ export async function GET(req: NextRequest) {
 
   const payload = await coalesceRequest(homeKey, async () => {
     const [batches, artistPhotos] = await Promise.all([
-      Promise.all(FEATURED_ARTISTS.map((a) => fetchItunesTracks(a.name, 4))),
+      Promise.all(FEATURED_ARTISTS.map((a) => fetchItunesTracks(a.name, 2))),
       Promise.all(
         FEATURED_ARTISTS.map((a) =>
           CUSTOM_ARTIST_PHOTOS[a.name]
@@ -289,7 +427,7 @@ export async function GET(req: NextRequest) {
     }).filter((a) => Boolean(a.avatar));
 
     const tracks: Track[] = [];
-    for (let row = 0; row < 4; row++) {
+    for (let row = 0; row < 2; row++) {
       for (let col = 0; col < batches.length; col++) {
         const tr = batches[col]?.[row];
         if (tr) tracks.push(tr);

@@ -75,13 +75,13 @@ export async function fetchAlbumTracks(
 export async function searchAllProviders(
   query: string,
   localCatalog: Track[]
-): Promise<{ tracks: Track[]; youtubeConfigured: boolean }> {
+): Promise<{ tracks: Track[]; artists: ArtistProfile[]; youtubeConfigured: boolean }> {
   const trimmed = query.trim();
-  if (!trimmed) return { tracks: localCatalog, youtubeConfigured: false };
+  if (!trimmed) return { tracks: localCatalog, artists: [], youtubeConfigured: false };
 
   const ytId = extractYouTubeVideoId(trimmed);
   if (ytId) {
-    return { tracks: [createYouTubeCompanionTrack(ytId)], youtubeConfigured: true };
+    return { tracks: [createYouTubeCompanionTrack(ytId)], artists: [], youtubeConfigured: true };
   }
 
   const lower = trimmed.toLowerCase();
@@ -100,9 +100,9 @@ export async function searchAllProviders(
       lower.includes("youtube")
   );
 
-  const [ytSearch, itunesSearch, audius, jamendo] = await Promise.all([
+  const [ytSearch, itunesSearch, artistSearch, audius, jamendo] = await Promise.all([
     fetch(`/api/youtube-search?q=${encodeURIComponent(trimmed)}`, {
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(7000),
     })
       .then((r) =>
         r.ok
@@ -115,6 +115,11 @@ export async function searchAllProviders(
     })
       .then((r) => (r.ok ? (r.json() as Promise<{ tracks?: Track[] }>) : { tracks: [] }))
       .catch(() => ({ tracks: [] })),
+    fetch(`/api/catalog?findArtist=${encodeURIComponent(trimmed)}`, {
+      signal: AbortSignal.timeout(4500),
+    })
+      .then((r) => (r.ok ? (r.json() as Promise<{ artists?: ArtistProfile[] }>) : { artists: [] }))
+      .catch(() => ({ artists: [] })),
     audiusProvider.search(trimmed, 8),
     jamendoProvider.search(trimmed, 6),
   ]);
@@ -137,6 +142,7 @@ export async function searchAllProviders(
 
   return {
     tracks: combined,
+    artists: artistSearch.artists || [],
     youtubeConfigured: Boolean(ytSearch.configured),
   };
 }
@@ -150,7 +156,7 @@ export async function tryResolveYouTubeFullTrack(track: Track): Promise<Track | 
   try {
     const res = await fetch(
       `/api/youtube-search?q=${encodeURIComponent(`${track.title} ${track.artist}`)}`,
-      { signal: AbortSignal.timeout(4500) }
+      { signal: AbortSignal.timeout(8000) }
     );
     if (!res.ok) return null;
     const json = (await res.json()) as { configured?: boolean; tracks?: Track[] };

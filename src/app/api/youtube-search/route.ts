@@ -10,6 +10,7 @@ import { getClientIp, isValidYouTubeId, sanitizeSearchQuery } from "@/lib/securi
 import { Track } from "@/types/music";
 
 const YT_CACHE_TTL_SEC = 30 * 24 * 60 * 60; // 30 days persistent cache
+let ytQuotaCooldownUntil = 0;
 
 interface YouTubeSearchItem {
   id?: { videoId?: string };
@@ -67,18 +68,111 @@ function scoreYouTubeCandidate(
   if (/\bofficial\s*(music\s*)?video\b/.test(titleLower)) score += 8;
 
   // Penalize slowed/reverb/8D/live/covers unless explicitly requested
-  const noiseTerms = ["slowed", "reverb", "8d", "nightcore", "mashup", "cover", "live", "reaction", "karaoke", "instrumental"];
+  const noiseTerms = ["slowed", "reverb", "8d", "nightcore", "mashup", "cover", "live", "reaction", "karaoke", "instrumental", "shorts", "teaser", "status", "ringtone"];
   for (const term of noiseTerms) {
     if (titleLower.includes(term) && !qLower.includes(term)) {
       score -= 60;
     }
   }
 
-  // Reasonable song duration (60s - 540s)
-  if (durationSec >= 60 && durationSec <= 540) score += 15;
-  else if (durationSec < 45 || durationSec > 720) score -= 35;
+  // Reasonable full-song duration (75s - 600s); reject <65s Shorts/previews heavily
+  if (durationSec >= 75 && durationSec <= 600) score += 30;
+  else if (durationSec < 65) score -= 220;
+  else if (durationSec > 900) score -= 45;
 
   return score;
+}
+
+function parseTextDuration(text?: string): number {
+  if (!text) return 210;
+  const parts = text.trim().split(":").map((n) => parseInt(n, 10));
+  if (parts.some((n) => Number.isNaN(n))) return 210;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 210;
+}
+
+async function fetchYouTubePublicFallback(query: string): Promise<Track[]> {
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/results?search_query=${encodeURIComponent(`${query} song`)}`,
+      {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Accept-Language": "en-US,en;q=0.9",
+        },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+    if (!res.ok) return [];
+    const html = await res.text();
+    const marker = "var ytInitialData = ";
+    const idx = html.indexOf(marker);
+    if (idx === -1) return [];
+    const start = idx + marker.length;
+    const end = html.indexOf(";</script>", start);
+    if (end === -1) return [];
+    const json = JSON.parse(html.slice(start, end)) as unknown;
+
+    const candidates: Array<{ track: Track; score: number }> = [];
+    const seen = new Set<string>();
+
+    const walk = (node: unknown) => {
+      if (!node || typeof node !== "object" || candidates.length >= 16) return;
+      if (Array.isArray(node)) {
+        for (const item of node) walk(item);
+        return;
+      }
+      const obj = node as Record<string, unknown>;
+      const vr = obj.videoRenderer as Record<string, unknown> | undefined;
+      if (vr && typeof vr.videoId === "string" && isValidYouTubeId(vr.videoId)) {
+        const videoId = vr.videoId;
+        if (!seen.has(videoId)) {
+          seen.add(videoId);
+          const titleRuns = (vr.title as { runs?: Array<{ text?: string }> } | undefined)?.runs;
+          const rawTitle = titleRuns?.map((r) => r.text || "").join("") || "YouTube Track";
+          const ownerRuns = (vr.ownerText as { runs?: Array<{ text?: string }> } | undefined)?.runs;
+          const rawChannel = ownerRuns?.[0]?.text || "YouTube Music";
+          const durText = (vr.lengthText as { simpleText?: string } | undefined)?.simpleText;
+          const dur = parseTextDuration(durText);
+          if (dur >= 65 && dur <= 900) {
+            candidates.push({
+              track: {
+                id: `yt-${videoId}`,
+                title: cleanVideoTitle(rawTitle) || rawTitle,
+                artist: rawChannel.replace(/ - Topic$/i, ""),
+                album: "Single",
+                duration: dur,
+                artwork: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+                source: "youtube",
+                streamUrl: "",
+                youtubeId: videoId,
+                canDownload: false,
+                moods: ["Energize", "Late Night"],
+                genre: "Music",
+                qualityLabel: "Full Audio",
+                bpm: 108,
+              },
+              score: scoreYouTubeCandidate(rawTitle, rawChannel, dur, query),
+            });
+          }
+        }
+      }
+      for (const val of Object.values(obj)) {
+        if (val && typeof val === "object") walk(val);
+      }
+    };
+
+    walk(json);
+    return candidates
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((c) => c.track);
+  } catch {
+    return [];
+  }
 }
 
 function cleanVideoTitle(raw: string): string {
@@ -122,7 +216,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const cacheKey = `yt:v1:${query.toLowerCase()}`;
+  const cacheKey = `yt:v2:${query.toLowerCase()}`;
   const cached = await getCachedJson<Track[]>(cacheKey);
   if (cached && cached.length > 0) {
     return NextResponse.json({
@@ -135,21 +229,36 @@ export async function GET(req: NextRequest) {
 
   const tracks = await coalesceRequest<Track[]>(cacheKey, async () => {
     try {
+      if (Date.now() < ytQuotaCooldownUntil) {
+        const fastRescue = await fetchYouTubePublicFallback(query);
+        if (fastRescue.length > 0) await setCachedJson(cacheKey, fastRescue, YT_CACHE_TTL_SEC);
+        return fastRescue;
+      }
+
       const params = new URLSearchParams({
         part: "snippet",
         type: "video",
         videoCategoryId: "10",
-        maxResults: "8",
-        q: `${query} official audio`,
+        videoEmbeddable: "true",
+        videoSyndicated: "true",
+        maxResults: "10",
+        q: query,
         key: apiKey,
       });
 
       const res = await fetch(
         `https://www.googleapis.com/youtube/v3/search?${params.toString()}`,
-        { signal: AbortSignal.timeout(5500) }
+        { signal: AbortSignal.timeout(5500), cache: "no-store" }
       );
 
-      if (!res.ok) return [];
+      if (!res.ok) {
+        if (res.status === 429 || res.status === 403) {
+          ytQuotaCooldownUntil = Date.now() + 10 * 60 * 1000;
+        }
+        const rescue = await fetchYouTubePublicFallback(query);
+        if (rescue.length > 0) await setCachedJson(cacheKey, rescue, YT_CACHE_TTL_SEC);
+        return rescue;
+      }
 
       const data = (await res.json()) as { items?: YouTubeSearchItem[] };
       const validItems = (data.items || []).filter(
@@ -180,7 +289,7 @@ export async function GET(req: NextRequest) {
         }
       }
 
-      const mapped: Track[] = validItems
+      const scored = validItems
         .map((item) => {
           const videoId = item.id!.videoId!;
           const rawTitle = decodeHtmlEntities(item.snippet?.title || "YouTube Track");
@@ -213,8 +322,11 @@ export async function GET(req: NextRequest) {
             score: scoreYouTubeCandidate(rawTitle, rawChannel, dur, query),
           };
         })
+        .filter((x) => x.track.duration >= 65)
         .sort((a, b) => b.score - a.score)
         .map((x) => x.track);
+
+      const mapped = scored.length > 0 ? scored : await fetchYouTubePublicFallback(query);
 
       if (mapped.length > 0) {
         await setCachedJson(cacheKey, mapped, YT_CACHE_TTL_SEC);
@@ -222,7 +334,9 @@ export async function GET(req: NextRequest) {
 
       return mapped;
     } catch {
-      return [];
+      const rescue = await fetchYouTubePublicFallback(query);
+      if (rescue.length > 0) await setCachedJson(cacheKey, rescue, YT_CACHE_TTL_SEC);
+      return rescue;
     }
   });
 

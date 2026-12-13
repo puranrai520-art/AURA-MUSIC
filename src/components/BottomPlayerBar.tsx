@@ -5,7 +5,6 @@ import {
   Home,
   Library,
   ListMusic,
-  Loader2,
   Mic2,
   Pause,
   Play,
@@ -18,6 +17,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { AuraLoader } from "@/components/AuraLoader";
 import { cn, formatTime } from "@/lib/format";
 import { selectCurrentTrack, usePlayerStore } from "@/store/usePlayerStore";
 
@@ -28,6 +28,7 @@ export function BottomPlayerBar() {
   const currentTime = usePlayerStore((s) => s.currentTime);
   const duration = usePlayerStore((s) => s.duration);
   const volume = usePlayerStore((s) => s.volume);
+  const loaderStyle = usePlayerStore((s) => s.loaderStyle);
   const muted = usePlayerStore((s) => s.muted);
   const shuffle = usePlayerStore((s) => s.shuffle);
   const repeat = usePlayerStore((s) => s.repeat);
@@ -125,7 +126,7 @@ export function BottomPlayerBar() {
               className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF2E54] text-white transition-transform hover:scale-105"
             >
               {trackLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <AuraLoader variant={loaderStyle} compact />
               ) : isPlaying ? (
                 <Pause className="h-4 w-4 fill-current" />
               ) : (
@@ -304,7 +305,7 @@ export function BottomPlayerBar() {
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF2E54] text-white"
             >
               {trackLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <AuraLoader variant={loaderStyle} compact />
               ) : isPlaying ? (
                 <Pause className="h-4 w-4 fill-current" />
               ) : (

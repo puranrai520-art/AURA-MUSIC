@@ -10,7 +10,6 @@ import {
   FileText,
   GripVertical,
   Heart,
-  Loader2,
   Pause,
   Play,
   Repeat,
@@ -21,6 +20,7 @@ import {
   SkipForward,
   Sparkles,
 } from "lucide-react";
+import { AuraLoader } from "@/components/AuraLoader";
 import { EqualizerBars } from "@/components/EqualizerBars";
 import { toggleTrackOfflineDownload } from "@/lib/downloadAction";
 import { cn, formatTime } from "@/lib/format";
@@ -55,6 +55,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
   const palette = usePlayerStore((s) => s.palette);
   const lyricsMap = usePlayerStore((s) => s.lyricsMap);
   const hinglishLyrics = usePlayerStore((s) => s.hinglishLyrics);
+  const loaderStyle = usePlayerStore((s) => s.loaderStyle);
 
   const setNowPlayingOpen = usePlayerStore((s) => s.setNowPlayingOpen);
   const setNowPlayingTab = usePlayerStore((s) => s.setNowPlayingTab);
@@ -258,7 +259,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                     )}
                   >
                     {isDownloading ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[#FF2E54]" />
+                      <AuraLoader variant={loaderStyle} compact />
                     ) : isDownloaded ? (
                       <Check className="h-5 w-5" />
                     ) : (
@@ -324,7 +325,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 className="flex h-14 w-14 items-center justify-center rounded-full bg-[#FF2E54] text-white shadow-[0_0_28px_rgba(255, 46, 84,0.45)]"
               >
                 {trackLoading ? (
-                  <Loader2 className="h-6 w-6 animate-spin" />
+                  <AuraLoader variant={loaderStyle} compact />
                 ) : isPlaying ? (
                   <Pause className="h-6 w-6 fill-current" />
                 ) : (

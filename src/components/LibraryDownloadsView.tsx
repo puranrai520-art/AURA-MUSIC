@@ -1,8 +1,17 @@
 "use client";
 
-import { Clock, Download, Heart, Music2, Plus, Shuffle } from "lucide-react";
+import { Clock, Download, Heart, Music2, Plus, Shuffle, Sparkles } from "lucide-react";
+import { AuraLoader } from "@/components/AuraLoader";
 import { TrackRow } from "@/components/TrackRow";
+import { cn } from "@/lib/format";
 import { usePlayerStore } from "@/store/usePlayerStore";
+import { AuraLoaderVariant } from "@/types/music";
+
+const LOADER_SAMPLES: Array<{ id: AuraLoaderVariant; name: string; tag: string }> = [
+  { id: "waveform", name: "Liquid EQ Wave", tag: "Spring Crimson Bars" },
+  { id: "orbital", name: "Orbital Vinyl Pulse", tag: "Spinning Neon Eclipse" },
+  { id: "prism", name: "Neon Eclipse Prism", tag: "Rotating Cyber Halo" },
+];
 
 interface LibraryDownloadsViewProps {
   mode: "library" | "downloads";
@@ -17,6 +26,8 @@ export function LibraryDownloadsView({
   const playlists = usePlayerStore((s) => s.playlists);
   const downloadedIds = usePlayerStore((s) => s.downloadedIds);
   const likedIds = usePlayerStore((s) => s.likedIds);
+  const loaderStyle = usePlayerStore((s) => s.loaderStyle);
+  const setLoaderStyle = usePlayerStore((s) => s.setLoaderStyle);
   const playTrack = usePlayerStore((s) => s.playTrack);
   const setActivePlaylistId = usePlayerStore((s) => s.setActivePlaylistId);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
@@ -158,6 +169,48 @@ export function LibraryDownloadsView({
             </p>
           </div>
         )}
+      </section>
+
+      {/* Gen-Z Loader Style Samples */}
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display flex items-center gap-2 text-lg font-bold text-white">
+            <Sparkles className="h-4 w-4 text-[#FF2E54]" />
+            Gen-Z Loader FX
+          </h2>
+          <span className="text-[11px] font-semibold text-[#B3B3B3]">Tap to apply across AURA</span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {LOADER_SAMPLES.map((sample) => {
+            const active = loaderStyle === sample.id;
+            return (
+              <button
+                key={sample.id}
+                type="button"
+                onClick={() => {
+                  setLoaderStyle(sample.id);
+                  onToast?.(`Loader switched to ${sample.name}`);
+                }}
+                className={cn(
+                  "flex items-center gap-3.5 rounded-xl border p-3.5 text-left transition-all",
+                  active
+                    ? "border-[#FF2E54]/60 bg-[#FF2E54]/10 shadow-[0_0_24px_rgba(255,46,84,0.18)]"
+                    : "border-white/10 bg-[#181818] hover:border-white/20 hover:bg-[#222222]"
+                )}
+              >
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#07090E] border border-white/10">
+                  <AuraLoader variant={sample.id} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className={cn("text-xs font-bold", active ? "text-[#FDA4AF]" : "text-white")}>
+                    {sample.name}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#94A3B8]">{sample.tag}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
       {/* Liked Songs */}

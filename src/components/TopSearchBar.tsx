@@ -17,7 +17,7 @@ import {
 import { AuraLogo } from "@/components/AuraLogo";
 import { cn } from "@/lib/format";
 import { usePlayerStore } from "@/store/usePlayerStore";
-import { Track } from "@/types/music";
+import { ArtistProfile, Track } from "@/types/music";
 
 interface TopSearchBarProps {
   onSearchSubmit?: (q: string) => void;
@@ -36,6 +36,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
   const playTrack = usePlayerStore((s) => s.playTrack);
   const openArtistProfile = usePlayerStore((s) => s.openArtistProfile);
   const addTracksToCatalog = usePlayerStore((s) => s.addTracksToCatalog);
+  const mergeArtists = usePlayerStore((s) => s.mergeArtists);
   const sleepTimerEndsAt = usePlayerStore((s) => s.sleepTimerEndsAt);
   const syncHandle = usePlayerStore((s) => s.syncHandle);
   const setSleepModalOpen = usePlayerStore((s) => s.setSleepModalOpen);
@@ -46,7 +47,8 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
     query: string;
     suggestions: string[];
     quickTracks: Track[];
-  }>({ query: "", suggestions: [], quickTracks: [] });
+    artists: ArtistProfile[];
+  }>({ query: "", suggestions: [], quickTracks: [], artists: [] });
 
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [listening, setListening] = useState(false);
@@ -80,15 +82,20 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
         const json = (await res.json()) as {
           suggestions?: string[];
           quickTracks?: Track[];
+          artists?: ArtistProfile[];
         };
         if (!cancelled) {
           setRemoteSuggest({
             query: trimmed,
             suggestions: json.suggestions || [],
             quickTracks: json.quickTracks || [],
+            artists: json.artists || [],
           });
           if (json.quickTracks?.length) {
             addTracksToCatalog(json.quickTracks, "append");
+          }
+          if (json.artists?.length) {
+            mergeArtists(json.artists);
           }
         }
       } catch {
@@ -100,7 +107,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [trimmed, addTracksToCatalog]);
+  }, [trimmed, addTracksToCatalog, mergeArtists]);
 
   useEffect(() => {
     if (!voiceOpen) return;
@@ -175,10 +182,21 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
 
   // Synchronous instant prefix matches from local catalog & artists + remote suggest
   const lower = trimmed.toLowerCase();
-  const matchedArtists =
+  const localMatchedArtists =
     trimmed.length >= 2
       ? artists.filter((a) => a.name.toLowerCase().includes(lower)).slice(0, 2)
       : [];
+  const remoteMatchedArtists =
+    remoteSuggest.query === trimmed ? remoteSuggest.artists : [];
+  const matchedArtists: ArtistProfile[] = [];
+  const seenArtistNames = new Set<string>();
+  for (const ar of [...localMatchedArtists, ...remoteMatchedArtists]) {
+    const key = ar.name.toLowerCase();
+    if (!seenArtistNames.has(key)) {
+      seenArtistNames.add(key);
+      matchedArtists.push(ar);
+    }
+  }
 
   const localMatchedTracks =
     trimmed.length >= 2

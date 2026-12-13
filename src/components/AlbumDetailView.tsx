@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, Disc3, ListPlus, Loader2, Play, Shuffle } from "lucide-react";
+import { ArrowLeft, Disc3, ListPlus, Play, Shuffle } from "lucide-react";
+import { AuraLoader } from "@/components/AuraLoader";
 import { TrackRow } from "@/components/TrackRow";
 import { formatTime } from "@/lib/format";
 import { fetchAlbumTracks } from "@/lib/providers";
@@ -17,6 +18,7 @@ export function AlbumDetailView({ onToast }: AlbumDetailViewProps) {
   const activeAlbum = usePlayerStore((s) => s.activeAlbum);
   const activeArtistId = usePlayerStore((s) => s.activeArtistId);
   const catalog = usePlayerStore((s) => s.catalog);
+  const loaderStyle = usePlayerStore((s) => s.loaderStyle);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
   const addTracksToCatalog = usePlayerStore((s) => s.addTracksToCatalog);
   const playTrack = usePlayerStore((s) => s.playTrack);
@@ -170,10 +172,7 @@ export function AlbumDetailView({ onToast }: AlbumDetailViewProps) {
             {albumTracks.length === 1 ? "Track" : "Tracks"}
           </h2>
           {loading && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF2E54]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Loading full album...
-            </span>
+            <AuraLoader variant={loaderStyle} compact label="Loading full album..." />
           )}
         </div>
 

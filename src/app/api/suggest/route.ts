@@ -6,7 +6,7 @@ import {
   setCachedJson,
 } from "@/lib/cacheStore";
 import { getClientIp, sanitizeSearchQuery } from "@/lib/security";
-import { Track } from "@/types/music";
+import { ArtistProfile, Track } from "@/types/music";
 
 interface ItunesQuickRaw {
   trackId?: number;
@@ -30,6 +30,42 @@ async function fetchYouTubeAutocomplete(q: string): Promise<string[]> {
     if (!res.ok) return [];
     const data = (await res.json()) as [string, string[]];
     return Array.isArray(data?.[1]) ? data[1].slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function fetchDeezerQuickArtists(q: string): Promise<ArtistProfile[]> {
+  try {
+    const res = await fetch(
+      `https://api.deezer.com/search/artist?q=${encodeURIComponent(q)}&limit=3`,
+      { signal: AbortSignal.timeout(2500) }
+    );
+    if (!res.ok) return [];
+    const json = (await res.json()) as {
+      data?: Array<{ name?: string; picture_xl?: string; picture_big?: string; nb_fan?: number }>;
+    };
+    const out: ArtistProfile[] = [];
+    for (const item of json.data || []) {
+      if (!item.name) continue;
+      const pic = item.picture_xl || item.picture_big || "";
+      if (!pic || pic.includes("/artist//")) continue;
+      const finalPic =
+        item.name === "Arijit Singh" ? "/images/artists/arijit-singh.jpg" : pic;
+      const fans = item.nb_fan || 0;
+      out.push({
+        id: `artist-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+        name: item.name,
+        avatar: finalPic,
+        banner: finalPic,
+        verified: true,
+        genre: "Artist · AURA",
+        monthlyListeners:
+          fans >= 1_000_000 ? `${(fans / 1_000_000).toFixed(1)}M fans` : "Verified Artist",
+        bio: `Top songs, albums & synced Neon lyrics for ${item.name}.`,
+      });
+    }
+    return out;
   } catch {
     return [];
   }
@@ -78,21 +114,24 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ suggestions: [], quickTracks: [] });
   }
 
-  const cacheKey = `sug:v1:${q.toLowerCase()}`;
-  const cached = await getCachedJson<{ suggestions: string[]; quickTracks: Track[] }>(
-    cacheKey
-  );
+  const cacheKey = `sug:v2:${q.toLowerCase()}`;
+  const cached = await getCachedJson<{
+    suggestions: string[];
+    quickTracks: Track[];
+    artists: ArtistProfile[];
+  }>(cacheKey);
   if (cached) {
     return NextResponse.json({ ...cached, cached: true });
   }
 
   const payload = await coalesceRequest(cacheKey, async () => {
-    const [suggestions, quickTracks] = await Promise.all([
+    const [suggestions, quickTracks, artists] = await Promise.all([
       fetchYouTubeAutocomplete(q),
       fetchItunesQuickSongs(q),
+      fetchDeezerQuickArtists(q),
     ]);
-    const res = { suggestions, quickTracks };
-    if (suggestions.length > 0 || quickTracks.length > 0) {
+    const res = { suggestions, quickTracks, artists };
+    if (suggestions.length > 0 || quickTracks.length > 0 || artists.length > 0) {
       await setCachedJson(cacheKey, res, 3600);
     }
     return res;

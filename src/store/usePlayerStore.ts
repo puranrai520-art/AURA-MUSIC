@@ -4,6 +4,7 @@ import {
   AlbumDetail,
   AppView,
   ArtistProfile,
+  AuraLoaderVariant,
   HistoryEntry,
   LyricsData,
   MoodFilter,
@@ -76,6 +77,7 @@ interface PlayerState {
   lyricsMap: Record<string, LyricsData>;
   lyricsLoading: boolean;
   engineInitialized: boolean;
+  loaderStyle: AuraLoaderVariant;
 
   initEngine: () => void;
   playTrack: (track: Track, newQueue?: Track[]) => Promise<void>;
@@ -131,6 +133,7 @@ interface PlayerState {
   setLyricsForTrack: (trackId: string, lyrics: LyricsData) => void;
   loadTrackLyrics: (track: Track) => Promise<void>;
   recoverFromPlaybackError: (trackId: string, errorCode?: number) => Promise<void>;
+  setLoaderStyle: (style: AuraLoaderVariant) => void;
 }
 
 function getCurrentTrack(state: PlayerState): Track | null {
@@ -188,6 +191,7 @@ export const usePlayerStore = create<PlayerState>()(
       lyricsMap: {},
       lyricsLoading: false,
       engineInitialized: false,
+      loaderStyle: "waveform",
 
       initEngine: () => {
         if (get().engineInitialized) return;
@@ -247,6 +251,7 @@ export const usePlayerStore = create<PlayerState>()(
         if (!state.engineInitialized) {
           state.initEngine();
         }
+        audioEngine.unlockPlaybackGesture();
 
         const initialQueue =
           newQueue && newQueue.length > 0
@@ -325,6 +330,7 @@ export const usePlayerStore = create<PlayerState>()(
       togglePlay: async () => {
         const state = get();
         if (!state.engineInitialized) state.initEngine();
+        audioEngine.unlockPlaybackGesture();
 
         const track = getCurrentTrack(get());
         if (!track) return;
@@ -745,9 +751,11 @@ export const usePlayerStore = create<PlayerState>()(
 
         await get().nextTrack(true);
       },
+
+      setLoaderStyle: (style) => set({ loaderStyle: style }),
     }),
     {
-      name: "aura-player-storage-v4",
+      name: "aura-player-storage-v5",
       partialize: (state) => ({
         likedIds: state.likedIds,
         followedArtistIds: state.followedArtistIds,
@@ -762,6 +770,7 @@ export const usePlayerStore = create<PlayerState>()(
         neonSubMode: state.neonSubMode,
         hinglishLyrics: state.hinglishLyrics,
         syncHandle: state.syncHandle,
+        loaderStyle: state.loaderStyle,
       }),
     }
   )

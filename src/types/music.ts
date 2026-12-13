@@ -8,11 +8,14 @@ export type TrackSource =
 
 export type MoodFilter =
   | "All"
+  | "90s Gold"
   | "Energize"
   | "Chill"
   | "Focus"
   | "Workout"
   | "Late Night";
+
+export type AuraLoaderVariant = "waveform" | "orbital" | "prism";
 
 export type RepeatMode = "off" | "all" | "one";
 export type NeonSubMode = "calm" | "kinetic";

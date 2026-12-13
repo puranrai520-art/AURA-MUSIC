@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, PlayCircle, Search } from "lucide-react";
+import { PlayCircle, Search } from "lucide-react";
+import { AuraLoader } from "@/components/AuraLoader";
 import { TrackRow } from "@/components/TrackRow";
 import { TRENDING_SEARCHES } from "@/lib/catalogSeed";
 import { cn } from "@/lib/format";
@@ -11,32 +12,48 @@ import {
   searchAllProviders,
 } from "@/lib/providers";
 import { usePlayerStore } from "@/store/usePlayerStore";
-import { Track } from "@/types/music";
+import { ArtistProfile, Track } from "@/types/music";
 
 const BROWSE_GENRES = [
   {
+    id: "gen-90s-bollywood",
+    title: "90s Bollywood",
+    query: "Kumar Sanu Udit Narayan",
+    bg: "#B91C1C",
+    cover:
+      "https://is1-ssl.mzstatic.com/image/thumb/Music62/v4/46/58/97/465897ed-fe10-e218-4cac-02c69ca36ad0/191773207717.jpg/600x600bb.jpg",
+  },
+  {
     id: "gen-punjabi",
     title: "Punjabi Hits",
-    query: "Diljit Dosanjh",
+    query: "Sidhu Moose Wala Diljit",
     bg: "#D97706",
     cover:
-      "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/94/80/be/9480bec1-6ca2-5bae-a7da-d0e7c45633ce/859779847831_cover.jpg/600x600bb.jpg",
+      "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e3/5e/ba/e35eba7a-446c-c244-471d-ec8d0b9fda76/ticket.lkzganel.jpg/600x600bb.jpg",
   },
   {
     id: "gen-bollywood",
-    title: "Bollywood Hits",
+    title: "Hindi Romantic",
     query: "Arijit Singh",
-    bg: "#14833B",
+    bg: "#E11D48",
     cover:
       "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/9f/13/ca/9f13ca3b-e533-03e0-f19a-f0aaa774581d/196589311191.jpg/600x600bb.jpg",
   },
   {
-    id: "gen-hindi-lofi",
-    title: "Hindi Lo-Fi",
-    query: "Arijit Singh lofi",
+    id: "gen-english-pop",
+    title: "English Pop",
+    query: "Dua Lipa Ed Sheeran",
+    bg: "#2563EB",
+    cover:
+      "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg/600x600bb.jpg",
+  },
+  {
+    id: "gen-evergreen",
+    title: "Evergreen Retro",
+    query: "Kishore Kumar Lata Mangeshkar",
     bg: "#7D4B32",
     cover:
-      "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/47/47/ac/4747ac85-1658-64ae-bc82-220a4d6213d5/859747478890_cover.jpg/600x600bb.jpg",
+      "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/96/c9/3a/96c93aa7-1872-8297-493a-2fc72d540af0/191773221072.jpg/600x600bb.jpg",
   },
   {
     id: "gen-synthwave",
@@ -48,35 +65,19 @@ const BROWSE_GENRES = [
   },
   {
     id: "gen-hiphop",
-    title: "Hip-Hop & Rap",
+    title: "Desi Hip-Hop",
     query: "King",
     bg: "#BA2636",
     cover:
       "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f1/3b/99/f13b99e6-84f7-a5d8-1be7-e82ebcc6354f/3616408758275.jpg/600x600bb.jpg",
   },
   {
-    id: "gen-punjabi-hiphop",
-    title: "Punjabi Trap",
-    query: "Shubh",
-    bg: "#8D67AB",
-    cover:
-      "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dc/46/a9/dc46a9c9-794e-2d7a-1afb-97eb4ae0fff6/197188915704.jpg/600x600bb.jpg",
-  },
-  {
     id: "gen-sufi",
     title: "Sufi & Soul",
-    query: "A.R. Rahman",
+    query: "A.R. Rahman Atif Aslam",
     bg: "#0D73EC",
     cover:
       "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/56/ac/41/56ac41f7-99f3-3eae-3b07-443167292c4e/8902894697408_cover.jpg/600x600bb.jpg",
-  },
-  {
-    id: "gen-punjabi-pop",
-    title: "Making Memories",
-    query: "Karan Aujla",
-    bg: "#503750",
-    cover:
-      "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/d2/f5/18d2f5df-7587-d690-8b55-10951cd45b8d/5054197755538_cover.jpg/600x600bb.jpg",
   },
 ];
 
@@ -86,20 +87,38 @@ interface SearchVibeViewProps {
 
 export function SearchVibeView({ onToast }: SearchVibeViewProps) {
   const catalog = usePlayerStore((s) => s.catalog);
+  const artists = usePlayerStore((s) => s.artists);
   const searchQuery = usePlayerStore((s) => s.searchQuery);
+  const loaderStyle = usePlayerStore((s) => s.loaderStyle);
   const setSearchQuery = usePlayerStore((s) => s.setSearchQuery);
   const addTracksToCatalog = usePlayerStore((s) => s.addTracksToCatalog);
+  const mergeArtists = usePlayerStore((s) => s.mergeArtists);
+  const openArtistProfile = usePlayerStore((s) => s.openArtistProfile);
   const playTrack = usePlayerStore((s) => s.playTrack);
 
   const [searchState, setSearchState] = useState<{
     query: string;
     tracks: Track[];
+    artists: ArtistProfile[];
     youtubeConfigured: boolean;
-  }>({ query: "", tracks: [], youtubeConfigured: false });
+  }>({ query: "", tracks: [], artists: [], youtubeConfigured: false });
 
   const trimmedQuery = searchQuery.trim();
   const loading = Boolean(trimmedQuery) && searchState.query !== trimmedQuery;
   const results = trimmedQuery ? searchState.tracks : [];
+  const lowerQ = trimmedQuery.toLowerCase();
+  const localArtists = trimmedQuery
+    ? artists.filter((a) => a.name.toLowerCase().includes(lowerQ))
+    : [];
+  const matchedArtists: ArtistProfile[] = [];
+  const seenArtistKeys = new Set<string>();
+  for (const a of [...localArtists, ...(trimmedQuery ? searchState.artists : [])]) {
+    const k = a.name.toLowerCase();
+    if (!seenArtistKeys.has(k)) {
+      seenArtistKeys.add(k);
+      matchedArtists.push(a);
+    }
+  }
 
   useEffect(() => {
     if (!trimmedQuery) return;
@@ -111,10 +130,14 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
         setSearchState({
           query: trimmedQuery,
           tracks: found.tracks,
+          artists: found.artists,
           youtubeConfigured: found.youtubeConfigured,
         });
         if (found.tracks.length > 0) {
           addTracksToCatalog(found.tracks, "append");
+        }
+        if (found.artists.length > 0) {
+          mergeArtists(found.artists);
         }
       }
     }, 160);
@@ -123,7 +146,7 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [trimmedQuery, catalog, addTracksToCatalog]);
+  }, [trimmedQuery, catalog, addTracksToCatalog, mergeArtists]);
 
   const handleYouTubeQuickAdd = async () => {
     const id = extractYouTubeVideoId(searchQuery);
@@ -145,12 +168,30 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
               Top Results
             </h2>
             {loading && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF2E54]">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Searching...
-              </span>
+              <AuraLoader variant={loaderStyle} compact label="Syncing tracks..." />
             )}
           </div>
+
+          {matchedArtists.length > 0 && (
+            <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+              {matchedArtists.slice(0, 6).map((ar) => (
+                <button
+                  key={ar.id}
+                  type="button"
+                  onClick={() => openArtistProfile(ar)}
+                  className="spotify-card flex w-[132px] shrink-0 flex-col items-center rounded-xl p-3 text-center"
+                >
+                  <img
+                    src={ar.avatar}
+                    alt={ar.name}
+                    className="h-20 w-20 rounded-full object-cover shadow-lg ring-2 ring-[#FF2E54]/40"
+                  />
+                  <p className="mt-2 w-full truncate text-xs font-bold text-white">{ar.name}</p>
+                  <span className="text-[11px] text-[#FB7185]">Open Artist</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {isYtUrl && (
             <button

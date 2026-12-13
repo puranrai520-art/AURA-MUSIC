@@ -9,6 +9,7 @@ import { MoodFilter } from "@/types/music";
 
 const MOODS: MoodFilter[] = [
   "All",
+  "90s Gold",
   "Energize",
   "Chill",
   "Focus",

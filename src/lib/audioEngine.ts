@@ -88,6 +88,13 @@ class AudioEngine {
     this.audio = audio;
   }
 
+  public unlockPlaybackGesture() {
+    if (typeof window === "undefined") return;
+    if (this.ctx && this.ctx.state === "suspended") {
+      void this.ctx.resume().catch(() => {});
+    }
+  }
+
   private ensureWebAudioConnected() {
     if (!this.audio || typeof window === "undefined") return;
     const AudioCtx =
