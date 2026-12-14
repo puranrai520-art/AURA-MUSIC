@@ -10,6 +10,7 @@ import {
   FileText,
   GripVertical,
   Heart,
+  ListPlus,
   Pause,
   Play,
   Repeat,
@@ -61,6 +62,7 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
   const setNowPlayingTab = usePlayerStore((s) => s.setNowPlayingTab);
   const setNeonMode = usePlayerStore((s) => s.setNeonMode);
   const setShareModalOpen = usePlayerStore((s) => s.setShareModalOpen);
+  const setPlaylistPickerTrackId = usePlayerStore((s) => s.setPlaylistPickerTrackId);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
   const nextTrack = usePlayerStore((s) => s.nextTrack);
   const prevTrack = usePlayerStore((s) => s.prevTrack);
@@ -234,6 +236,15 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPlaylistPickerTrackId(currentTrack.id)}
+                  aria-label="Add to playlist"
+                  title="Add to playlist"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-slate-300 hover:border-[#FF2E54]/40 hover:text-[#FF2E54]"
+                >
+                  <ListPlus className="h-4 w-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => toggleLike(currentTrack.id)}

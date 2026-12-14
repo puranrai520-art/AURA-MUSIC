@@ -172,22 +172,24 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
 
       ctx.clearRect(0, 0, w, h);
 
-      // Deep song-tinted Spotify-style gradient base
-      ctx.fillStyle = "#08090D";
+      // Deep Abyssal Obsidian canvas + crisp electric Neon Aura
+      ctx.fillStyle = "#020307";
       ctx.fillRect(0, 0, w, h);
 
       const bgWash = ctx.createLinearGradient(0, 0, 0, h);
-      bgWash.addColorStop(0, `rgba(${state.palette.primaryRgb}, ${0.38 + metrics.bass * 0.14})`);
-      bgWash.addColorStop(0.55, `rgba(${state.palette.secondaryRgb}, ${0.2 + metrics.mid * 0.1})`);
-      bgWash.addColorStop(1, "#06070A");
+      bgWash.addColorStop(0, `rgba(${state.palette.primaryRgb}, ${0.2 + metrics.bass * 0.1})`);
+      bgWash.addColorStop(0.45, `rgba(255, 46, 84, ${0.08 + metrics.mid * 0.06})`);
+      bgWash.addColorStop(1, "#020307");
       ctx.fillStyle = bgWash;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle moving neon glow orb synced to beat
+      // Dual-tone Crimson + Adaptive Neon Spotlight Orbs synced to beat
       const cx = w * (0.5 + Math.sin(tNow * 0.28) * 0.14);
       const cy = h * (0.38 + Math.cos(tNow * 0.22) * 0.1);
-      const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.55);
-      orb.addColorStop(0, `rgba(${state.palette.primaryRgb}, ${0.22 + metrics.beatPulse * 0.18})`);
+      const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.52);
+      orb.addColorStop(0, `rgba(${state.palette.primaryRgb}, ${0.24 + metrics.beatPulse * 0.2})`);
+      orb.addColorStop(0.5, `rgba(255, 46, 84, ${0.12 + metrics.beatPulse * 0.08})`);
+      orb.addColorStop(1, "rgba(0,0,0,0)");
       orb.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = orb;
       ctx.fillRect(0, 0, w, h);
@@ -275,7 +277,7 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#06070A] select-none"
+          className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#020306] select-none"
           data-testid="neon-fullscreen-overlay"
         >
           {/* Song-Adaptive Neon Gradient Canvas */}
@@ -397,19 +399,19 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
                         className={cn(
                           "block w-full origin-left text-left font-display text-2xl font-extrabold leading-snug tracking-tight transition-all duration-300 sm:text-4xl md:text-5xl",
                           isActive
-                            ? "scale-[1.03] text-white"
+                            ? "scale-[1.03] pl-3 border-l-4 border-[#FF2E54] text-white"
                             : isPast
-                              ? "text-white/50 hover:text-white/80"
-                              : "text-black/45 hover:text-white/75"
+                              ? "text-white/45 hover:text-white/80"
+                              : "text-white/30 hover:text-white/75"
                         )}
                         style={
                           isActive
                             ? {
-                                textShadow: `0 0 28px rgba(${palette.primaryRgb}, 0.7), 0 2px 12px rgba(0,0,0,0.4)`,
+                                color: "#FFFFFF",
+                                borderColor: palette.primary,
+                                textShadow: `0 0 18px rgba(255,255,255,0.65), 0 0 36px rgba(${palette.primaryRgb}, 0.92), 0 0 64px rgba(${palette.secondaryRgb}, 0.55)`,
                               }
-                            : !isPast
-                              ? { color: "rgba(255, 255, 255, 0.35)" }
-                              : undefined
+                            : undefined
                         }
                       >
                         {hinglishLyrics ? toHinglish(line.text) : line.text}
@@ -465,12 +467,16 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
                           style={
                             isCurrentWord
                               ? {
-                                  color: palette.primary,
-                                  textShadow: `0 0 30px rgba(${palette.primaryRgb}, 0.85)`,
+                                  color: "#FFFFFF",
+                                  textShadow: `0 0 16px #FFFFFF, 0 0 34px rgba(${palette.primaryRgb}, 0.98), 0 0 60px rgba(${palette.secondaryRgb}, 0.7)`,
+                                  textDecoration: "underline",
+                                  textDecorationColor: palette.primary,
+                                  textUnderlineOffset: "8px",
                                 }
                               : isSung
                                 ? {
-                                    textShadow: `0 0 18px rgba(${palette.secondaryRgb}, 0.45)`,
+                                    color: palette.secondary,
+                                    textShadow: `0 0 20px rgba(${palette.secondaryRgb}, 0.6)`,
                                   }
                                 : undefined
                           }

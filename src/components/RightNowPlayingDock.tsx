@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Download, Heart, ListMusic, Play, Share2, Sparkles } from "lucide-react";
+import { Check, Download, Heart, ListMusic, ListPlus, Play, Share2, Sparkles } from "lucide-react";
 import { EqualizerBars } from "@/components/EqualizerBars";
 import { toggleTrackOfflineDownload } from "@/lib/downloadAction";
 import { cn, formatTime } from "@/lib/format";
@@ -21,6 +21,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
   const setNeonMode = usePlayerStore((s) => s.setNeonMode);
   const openAlbumView = usePlayerStore((s) => s.openAlbumView);
   const setShareModalOpen = usePlayerStore((s) => s.setShareModalOpen);
+  const setPlaylistPickerTrackId = usePlayerStore((s) => s.setPlaylistPickerTrackId);
   const setNowPlayingOpen = usePlayerStore((s) => s.setNowPlayingOpen);
   const setNowPlayingTab = usePlayerStore((s) => s.setNowPlayingTab);
 
@@ -101,6 +102,15 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
               className="flex h-7 w-7 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-[#FF2E54]"
             >
               <Share2 className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setPlaylistPickerTrackId(currentTrack.id)}
+              aria-label="Add to playlist"
+              title="Add to playlist"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-[#FF2E54]"
+            >
+              <ListPlus className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"

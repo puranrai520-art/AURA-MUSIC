@@ -5,6 +5,7 @@ import {
   Home,
   Library,
   ListMusic,
+  ListPlus,
   Mic2,
   Pause,
   Play,
@@ -50,6 +51,7 @@ export function BottomPlayerBar() {
   const setNowPlayingOpen = usePlayerStore((s) => s.setNowPlayingOpen);
   const setNowPlayingTab = usePlayerStore((s) => s.setNowPlayingTab);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
+  const setPlaylistPickerTrackId = usePlayerStore((s) => s.setPlaylistPickerTrackId);
 
   if (!currentTrack) return null;
 
@@ -88,12 +90,22 @@ export function BottomPlayerBar() {
             type="button"
             onClick={() => toggleLike(currentTrack.id)}
             aria-label="Toggle favorite"
+            title={isLiked ? "Remove from Liked Songs" : "Save to Liked Songs"}
             className={cn(
-              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors",
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10",
               isLiked ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
             )}
           >
             <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPlaylistPickerTrackId(currentTrack.id)}
+            aria-label="Add current track to playlist"
+            title="Add to playlist"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-white/10 hover:text-[#FF2E54]"
+          >
+            <ListPlus className="h-4 w-4" />
           </button>
         </div>
 

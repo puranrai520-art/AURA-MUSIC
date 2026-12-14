@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowLeft, Pause, Play, Shuffle, Trash2 } from "lucide-react";
+import { ArrowLeft, Heart, Pause, Play, Shuffle, Trash2 } from "lucide-react";
 import { TrackRow } from "@/components/TrackRow";
 import { cn } from "@/lib/format";
 import { selectCurrentTrack, usePlayerStore } from "@/store/usePlayerStore";
@@ -33,6 +33,8 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
   const artists = usePlayerStore((s) => s.artists);
   const playlists = usePlayerStore((s) => s.playlists);
   const history = usePlayerStore((s) => s.history);
+  const likedIds = usePlayerStore((s) => s.likedIds);
+  const savedTracksMap = usePlayerStore((s) => s.savedTracksMap);
   const activeMood = usePlayerStore((s) => s.activeMood);
   const activePlaylistId = usePlayerStore((s) => s.activePlaylistId);
   const currentTrack = usePlayerStore(selectCurrentTrack);
@@ -51,9 +53,15 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
     : null;
 
   if (selectedPlaylist) {
-    const playlistTracks = catalog.filter((t) =>
-      selectedPlaylist.trackIds.includes(t.id)
-    );
+    const trackLookup = new Map<string, (typeof catalog)[number]>();
+    for (const t of [...catalog, ...Object.values(savedTracksMap), ...history.map((h) => h.track)]) {
+      if (!trackLookup.has(t.id)) trackLookup.set(t.id, t);
+    }
+    const targetIds =
+      selectedPlaylist.id === "pl-liked" ? likedIds : selectedPlaylist.trackIds;
+    const playlistTracks = targetIds
+      .map((id) => trackLookup.get(id))
+      .filter((t): t is (typeof catalog)[number] => Boolean(t));
     return (
       <motion.div
         initial={{ opacity: 0, y: 8 }}
@@ -184,11 +192,21 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
         })}
       </div>
 
-      {/* Greeting + Spotify 2x4 Compact Jump Back In Tiles */}
+      {/* Greeting + Quick Liked Songs Shortcut + Spotify 2x4 Compact Jump Back In Tiles */}
       <section>
-        <h1 className="font-display mb-3.5 text-2xl font-extrabold tracking-tight text-white">
-          {getGreeting()}
-        </h1>
+        <div className="mb-3.5 flex items-center justify-between gap-2">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-white">
+            {getGreeting()}
+          </h1>
+          <button
+            type="button"
+            onClick={() => setActivePlaylistId("pl-liked")}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2E54]/35 bg-[#FF2E54]/12 px-3 py-1.5 text-xs font-bold text-[#FDA4AF] transition-colors hover:bg-[#FF2E54] hover:text-white"
+          >
+            <Heart className="h-3.5 w-3.5 fill-current text-[#FF2E54] group-hover:text-white" />
+            <span>Liked ({likedIds.length})</span>
+          </button>
+        </div>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-2.5">
           {jumpBackInItems.map((track) => {

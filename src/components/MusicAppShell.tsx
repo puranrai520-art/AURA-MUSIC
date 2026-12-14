@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AuthModal } from "@/components/AuthModal";
 import { AlbumDetailView } from "@/components/AlbumDetailView";
 import { ArtistProfileView } from "@/components/ArtistProfileView";
 import { BottomPlayerBar } from "@/components/BottomPlayerBar";
 import { HistoryView } from "@/components/HistoryView";
 import { HomeFeed } from "@/components/HomeFeed";
+import { LaunchSplash } from "@/components/LaunchSplash";
 import { LeftLibraryDock } from "@/components/LeftLibraryDock";
 import { LibraryDownloadsView } from "@/components/LibraryDownloadsView";
 import { NeonFullscreenOverlay } from "@/components/NeonFullscreenOverlay";
 import { NowPlayingSheet } from "@/components/NowPlayingSheet";
 import { PlaylistModals } from "@/components/PlaylistModals";
+import { PromoAdModal } from "@/components/PromoAdModal";
 import { RightNowPlayingDock } from "@/components/RightNowPlayingDock";
 import { SearchVibeView } from "@/components/SearchVibeView";
 import { ShareCardModal } from "@/components/ShareCardModal";
@@ -181,6 +184,9 @@ export function MusicAppShell() {
       <PlaylistModals onToast={showToast} />
       <ShareCardModal onToast={showToast} />
       <UtilityModals onToast={showToast} />
+      <AuthModal onToast={showToast} />
+      <PromoAdModal />
+      <LaunchSplash />
       <YouTubeCompanionHost />
 
       {toast && (

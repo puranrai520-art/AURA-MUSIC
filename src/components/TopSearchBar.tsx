@@ -39,8 +39,10 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
   const mergeArtists = usePlayerStore((s) => s.mergeArtists);
   const sleepTimerEndsAt = usePlayerStore((s) => s.sleepTimerEndsAt);
   const syncHandle = usePlayerStore((s) => s.syncHandle);
+  const authUser = usePlayerStore((s) => s.authUser);
   const setSleepModalOpen = usePlayerStore((s) => s.setSleepModalOpen);
   const setSyncModalOpen = usePlayerStore((s) => s.setSyncModalOpen);
+  const setAuthModalOpen = usePlayerStore((s) => s.setAuthModalOpen);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [remoteSuggest, setRemoteSuggest] = useState<{
@@ -498,11 +500,17 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
 
           <button
             type="button"
-            onClick={() => setActiveView("library")}
-            aria-label="Your Library"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1F1F1F] text-xs font-bold text-white ring-2 ring-white/10 hover:bg-[#282828]"
+            onClick={() => setAuthModalOpen(true)}
+            aria-label={authUser ? `Account: ${authUser.displayName}` : "Log in or Sign up"}
+            title={authUser ? `@${authUser.username} · Account` : "Log in / Sign up"}
+            className={cn(
+              "flex h-9 items-center justify-center rounded-full text-xs font-bold transition-colors",
+              authUser
+                ? "w-9 bg-[#FF2E54] text-white ring-2 ring-[#FDA4AF]/45 shadow-[0_0_14px_rgba(255,46,84,0.4)]"
+                : "bg-white px-3.5 text-black hover:bg-slate-200"
+            )}
           >
-            P
+            {authUser ? authUser.displayName.charAt(0).toUpperCase() : "Log in"}
           </button>
         </div>
       </header>

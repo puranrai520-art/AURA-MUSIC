@@ -138,12 +138,14 @@ export function buildPlainFallbackLyrics(
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
-  const effectiveDuration = Math.max(30, trackDuration);
-  const step = raw.length > 0 ? effectiveDuration / raw.length : 4;
+  const effectiveDuration = Math.max(45, trackDuration);
+  const startOffset = Math.min(10, Math.max(2, effectiveDuration * 0.06));
+  const usable = Math.max(20, effectiveDuration * 0.9 - startOffset);
+  const step = raw.length > 0 ? usable / raw.length : 4;
 
   const lines: LyricLine[] = raw.map((text, idx) => {
-    const start = idx * step;
-    const end = (idx + 1) * step;
+    const start = startOffset + idx * step;
+    const end = start + step;
     return {
       id: `${trackId}-p-${idx}`,
       time: start,
@@ -156,7 +158,8 @@ export function buildPlainFallbackLyrics(
   return {
     trackId,
     source,
-    synced: false,
+    synced: raw.length >= 4,
+    autoSynced: raw.length >= 4,
     lines,
     plainLyrics: plainText,
   };
@@ -330,10 +333,13 @@ export async function fetchLyricsFromLrclib(track: Track): Promise<LyricsData> {
         const apiData = (await apiRes.json()) as {
           syncedLyrics?: string | null;
           plainLyrics?: string | null;
+          autoSynced?: boolean;
         };
         if (apiData.syncedLyrics) {
           clearTimeout(timeout);
-          return parseLrcText(apiData.syncedLyrics, track.id, "lrclib", track.duration);
+          const parsed = parseLrcText(apiData.syncedLyrics, track.id, "lrclib", track.duration);
+          if (apiData.autoSynced) parsed.autoSynced = true;
+          return parsed;
         }
         if (apiData.plainLyrics) {
           clearTimeout(timeout);

@@ -151,6 +151,51 @@ function scoreCand(
   return score;
 }
 
+function synthesizeAutoSyncedLrc(plainText: string, durationSec: number): string {
+  const lines = plainText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0 && !/^\[.*\]$/.test(l));
+  if (lines.length === 0) return "";
+  const dur = Math.max(45, durationSec || 180);
+  const startOffset = Math.min(12, Math.max(3, dur * 0.07));
+  const usable = Math.max(20, dur * 0.88 - startOffset);
+  const step = usable / Math.max(1, lines.length);
+  return lines
+    .map((line, i) => {
+      const sec = Math.max(0, startOffset + i * step);
+      const mins = Math.floor(sec / 60);
+      const rem = (sec % 60).toFixed(2).padStart(5, "0");
+      return `[${String(mins).padStart(2, "0")}:${rem}] ${line}`;
+    })
+    .join("\n");
+}
+
+async function resolveCanonicalViaItunes(
+  song: string,
+  artist: string
+): Promise<{ song: string; artist: string } | null> {
+  try {
+    const q = `${song} ${artist}`.trim();
+    const res = await fetch(
+      `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=2`,
+      { signal: AbortSignal.timeout(2500) }
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      results?: Array<{ trackName?: string; artistName?: string }>;
+    };
+    const first = json.results?.[0];
+    if (!first?.trackName) return null;
+    return {
+      song: first.trackName.replace(/\([^)]*\)/g, "").trim() || song,
+      artist: (first.artistName || "").split(/[,&]|feat\.|ft\./i)[0].trim(),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(req: NextRequest) {
   const ip = getClientIp(req.headers);
   const limit = await checkDistributedRateLimit(`lrc:${ip}`, 80, 60);
@@ -167,10 +212,12 @@ export async function GET(req: NextRequest) {
   }
 
   const { song, artist, isLabel, fullContext } = cleanParts(rawTitle, rawArtist);
-  const cacheKey = `lrc:v1:${song.toLowerCase()}:${artist.toLowerCase()}`;
-  const cached = await getCachedJson<{ syncedLyrics: string | null; plainLyrics: string | null }>(
-    cacheKey
-  );
+  const cacheKey = `lrc:v2:${song.toLowerCase()}:${artist.toLowerCase()}`;
+  const cached = await getCachedJson<{
+    syncedLyrics: string | null;
+    plainLyrics: string | null;
+    autoSynced?: boolean;
+  }>(cacheKey);
   if (cached) {
     return NextResponse.json({ ...cached, cached: true });
   }
@@ -208,20 +255,67 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    // If YouTube label title/artist missed exact LRCLIB synced lyrics, resolve true title/singer via iTunes
+    const hasStrongSynced = candidates.some(
+      (c) =>
+        Boolean(c.syncedLyrics) &&
+        scoreCand(c, song, artist, fullContext, isLabel, duration) >= 50
+    );
+    let lookupSong = song;
+    let lookupArtist = artist;
+
+    if (!hasStrongSynced && (isLabel || !artist || candidates.length === 0)) {
+      const canonical = await resolveCanonicalViaItunes(song, artist);
+      if (canonical && canonical.song) {
+        lookupSong = canonical.song;
+        lookupArtist = canonical.artist || artist;
+        try {
+          const params = new URLSearchParams({ track_name: lookupSong });
+          if (lookupArtist) params.set("artist_name", lookupArtist);
+          const res = await fetch(`https://lrclib.net/api/search?${params.toString()}`, {
+            signal: AbortSignal.timeout(4000),
+            headers: { Accept: "application/json" },
+          });
+          if (res.ok) {
+            const list = (await res.json()) as LrcLibItem[];
+            candidates.push(...list);
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+
     let best: LrcLibItem | null = null;
-    let bestScore = 30;
+    let bestScore = 25;
     for (const c of candidates) {
       if (!c.syncedLyrics && !c.plainLyrics) continue;
-      const s = scoreCand(c, song, artist, fullContext, isLabel, duration);
+      const s = Math.max(
+        scoreCand(c, song, artist, fullContext, isLabel, duration),
+        scoreCand(c, lookupSong, lookupArtist, fullContext, false, duration)
+      );
       if (s > bestScore) {
         bestScore = s;
         best = c;
       }
     }
 
+    let syncedLyrics = best?.syncedLyrics || null;
+    const plainLyrics = best?.plainLyrics || null;
+    let autoSynced = false;
+
+    if (!syncedLyrics && plainLyrics) {
+      const synth = synthesizeAutoSyncedLrc(plainLyrics, duration);
+      if (synth) {
+        syncedLyrics = synth;
+        autoSynced = true;
+      }
+    }
+
     const payload = {
-      syncedLyrics: best?.syncedLyrics || null,
-      plainLyrics: best?.plainLyrics || null,
+      syncedLyrics,
+      plainLyrics,
+      autoSynced,
     };
 
     if (payload.syncedLyrics || payload.plainLyrics) {

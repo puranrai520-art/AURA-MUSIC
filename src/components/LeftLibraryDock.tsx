@@ -18,6 +18,7 @@ export function LeftLibraryDock() {
   const currentTrack = usePlayerStore(selectCurrentTrack);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const downloadedIds = usePlayerStore((s) => s.downloadedIds);
+  const likedIds = usePlayerStore((s) => s.likedIds);
   const activePlaylistId = usePlayerStore((s) => s.activePlaylistId);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
   const setActivePlaylistId = usePlayerStore((s) => s.setActivePlaylistId);
@@ -242,7 +243,7 @@ export function LeftLibraryDock() {
                     )}
                   >
                     {pl.id === "pl-liked" ? (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-gradient-to-br from-[#FF2E54] via-[#F43F5E] to-[#FB7185] text-white shadow-[0_0_16px_rgba(255,46,84,0.35)]">
                         <Heart className="h-5 w-5 fill-current" />
                       </div>
                     ) : (
@@ -255,7 +256,7 @@ export function LeftLibraryDock() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-white">{pl.name}</p>
                       <p className="truncate text-xs text-[#B3B3B3]">
-                        Playlist · {pl.trackIds.length} songs
+                        Playlist · {pl.id === "pl-liked" ? likedIds.length : pl.trackIds.length} songs
                       </p>
                     </div>
                   </button>

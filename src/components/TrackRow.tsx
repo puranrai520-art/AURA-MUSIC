@@ -121,7 +121,7 @@ export function TrackRow({
           }}
           aria-label="Add to playlist"
           title="Add to playlist"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] opacity-80 transition-colors hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-white/10 hover:text-[#FF2E54]"
         >
           <ListPlus className="h-4 w-4" />
         </button>
@@ -134,10 +134,10 @@ export function TrackRow({
           }}
           aria-label={isLiked ? "Unlike track" : "Like track"}
           className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+            "flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/10",
             isLiked
               ? "text-[#FF2E54]"
-              : "text-[#B3B3B3] opacity-80 hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+              : "text-[#B3B3B3] hover:text-white"
           )}
         >
           <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />

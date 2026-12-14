@@ -48,9 +48,15 @@ export interface LyricsData {
   trackId: string;
   source: "lrclib" | "embedded" | "user-lrc" | "fallback";
   synced: boolean;
+  autoSynced?: boolean;
   lines: LyricLine[];
   plainLyrics?: string;
   rawLrc?: string;
+}
+
+export interface AuthUser {
+  username: string;
+  displayName: string;
 }
 
 export interface Track {

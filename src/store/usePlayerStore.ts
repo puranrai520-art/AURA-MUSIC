@@ -5,6 +5,7 @@ import {
   AppView,
   ArtistProfile,
   AuraLoaderVariant,
+  AuthUser,
   HistoryEntry,
   LyricsData,
   MoodFilter,
@@ -60,9 +61,13 @@ interface PlayerState {
   sleepTimerEndsAt: number | null;
   sleepTimerLabel: string | null;
   syncHandle: string | null;
+  authUser: AuthUser | null;
+  savedTracksMap: Record<string, Track>;
   shareModalOpen: boolean;
   sleepModalOpen: boolean;
   syncModalOpen: boolean;
+  authModalOpen: boolean;
+  promoAdModalOpen: boolean;
   nowPlayingOpen: boolean;
   nowPlayingTab: NowPlayingTab;
   activeView: AppView;
@@ -99,9 +104,13 @@ interface PlayerState {
   resetLyricOffset: () => void;
   setSleepTimer: (minutes: number | null, label?: string | null) => void;
   setSyncHandle: (handle: string | null) => void;
+  setAuthUser: (user: AuthUser | null) => void;
+  logoutUser: () => void;
   setShareModalOpen: (open: boolean) => void;
   setSleepModalOpen: (open: boolean) => void;
   setSyncModalOpen: (open: boolean) => void;
+  setAuthModalOpen: (open: boolean) => void;
+  setPromoAdModalOpen: (open: boolean) => void;
   applyCloudSnapshot: (snap: {
     likedIds: string[];
     followedArtistIds: string[];
@@ -163,7 +172,7 @@ export const usePlayerStore = create<PlayerState>()(
       shuffle: false,
       repeat: "off",
       autoplaySimilar: true,
-      likedIds: ["studio-neon-horizon", "studio-velvet-monsoon", "studio-kinetic-prism"],
+      likedIds: ["itunes-1635013819", "itunes-1714131542", "itunes-6840976618"],
       followedArtistIds: [],
       downloadedIds: [],
       downloadingIds: [],
@@ -174,9 +183,13 @@ export const usePlayerStore = create<PlayerState>()(
       sleepTimerEndsAt: null,
       sleepTimerLabel: null,
       syncHandle: null,
+      authUser: null,
+      savedTracksMap: {},
       shareModalOpen: false,
       sleepModalOpen: false,
       syncModalOpen: false,
+      authModalOpen: false,
+      promoAdModalOpen: false,
       nowPlayingOpen: false,
       nowPlayingTab: "up-next",
       activeView: "home",
@@ -478,7 +491,16 @@ export const usePlayerStore = create<PlayerState>()(
           const playlists = s.playlists.map((pl) =>
             pl.id === "pl-liked" ? { ...pl, trackIds: likedIds } : pl
           );
-          return { likedIds, playlists };
+          const found =
+            s.catalog.find((t) => t.id === trackId) ||
+            s.queue.find((t) => t.id === trackId) ||
+            s.history.find((h) => h.track.id === trackId)?.track ||
+            s.savedTracksMap[trackId];
+          const savedTracksMap =
+            !exists && found
+              ? { ...s.savedTracksMap, [trackId]: found }
+              : s.savedTracksMap;
+          return { likedIds, playlists, savedTracksMap };
         }),
 
       toggleFollowArtist: (artistId) =>
@@ -506,9 +528,14 @@ export const usePlayerStore = create<PlayerState>()(
           sleepTimerLabel: minutes && minutes > 0 ? label || `${minutes}m` : null,
         }),
       setSyncHandle: (handle) => set({ syncHandle: handle }),
+      setAuthUser: (user) =>
+        set({ authUser: user, syncHandle: user ? user.username : null }),
+      logoutUser: () => set({ authUser: null, syncHandle: null }),
       setShareModalOpen: (open) => set({ shareModalOpen: open }),
       setSleepModalOpen: (open) => set({ sleepModalOpen: open }),
       setSyncModalOpen: (open) => set({ syncModalOpen: open }),
+      setAuthModalOpen: (open) => set({ authModalOpen: open }),
+      setPromoAdModalOpen: (open) => set({ promoAdModalOpen: open }),
       applyCloudSnapshot: (snap) =>
         set((s) => ({
           likedIds: snap.likedIds.length ? snap.likedIds : s.likedIds,
@@ -577,13 +604,24 @@ export const usePlayerStore = create<PlayerState>()(
         })),
 
       addTrackToPlaylist: (playlistId, trackId) =>
-        set((s) => ({
-          playlists: s.playlists.map((pl) =>
-            pl.id === playlistId && !pl.trackIds.includes(trackId)
-              ? { ...pl, trackIds: [...pl.trackIds, trackId] }
-              : pl
-          ),
-        })),
+        set((s) => {
+          const found =
+            s.catalog.find((t) => t.id === trackId) ||
+            s.queue.find((t) => t.id === trackId) ||
+            s.history.find((h) => h.track.id === trackId)?.track ||
+            s.savedTracksMap[trackId];
+          const savedTracksMap = found
+            ? { ...s.savedTracksMap, [trackId]: found }
+            : s.savedTracksMap;
+          return {
+            savedTracksMap,
+            playlists: s.playlists.map((pl) =>
+              pl.id === playlistId && !pl.trackIds.includes(trackId)
+                ? { ...pl, trackIds: [...pl.trackIds, trackId] }
+                : pl
+            ),
+          };
+        }),
 
       removeTrackFromPlaylist: (playlistId, trackId) =>
         set((s) => ({
@@ -755,12 +793,13 @@ export const usePlayerStore = create<PlayerState>()(
       setLoaderStyle: (style) => set({ loaderStyle: style }),
     }),
     {
-      name: "aura-player-storage-v6",
+      name: "aura-player-storage-v7",
       partialize: (state) => ({
         likedIds: state.likedIds,
         followedArtistIds: state.followedArtistIds,
         downloadedIds: state.downloadedIds,
         playlists: state.playlists,
+        savedTracksMap: state.savedTracksMap,
         history: state.history,
         volume: state.volume,
         muted: state.muted,
@@ -770,6 +809,7 @@ export const usePlayerStore = create<PlayerState>()(
         neonSubMode: state.neonSubMode,
         hinglishLyrics: state.hinglishLyrics,
         syncHandle: state.syncHandle,
+        authUser: state.authUser,
         loaderStyle: state.loaderStyle,
       }),
     }
