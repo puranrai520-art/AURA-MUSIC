@@ -19,7 +19,7 @@ interface AuraLoaderProps {
  * 3) prism    - Rotating neon eclipse halo around AURA pulse core
  */
 export function AuraLoader({
-  variant = "orbital",
+  variant = "prism",
   label,
   compact = false,
   className,
@@ -76,28 +76,64 @@ export function AuraLoader({
   }
 
   if (variant === "prism") {
-    const box = compact ? "h-5 w-5" : "h-12 w-12";
+    const box = compact ? "h-5 w-5" : "h-14 w-14";
     return (
       <div className={cn("inline-flex items-center gap-2.5", className)}>
         <div className={cn("relative flex items-center justify-center", box)}>
+          {!compact && (
+            <motion.span
+              animate={{ scale: [0.9, 1.15, 0.9], opacity: [0.35, 0.75, 0.35] }}
+              transition={{ repeat: Infinity, duration: 1.7, ease: "easeInOut" }}
+              className="absolute -inset-1 rounded-full bg-[#FF2E54]/25 blur-md"
+            />
+          )}
+          {/* Outer Crimson Neon Halo Ring */}
           <motion.span
-            animate={{ rotate: 360, scale: [1, 1.08, 1] }}
-            transition={{ repeat: Infinity, duration: 2.2, ease: "linear" }}
-            className="absolute inset-0 rounded-xl border border-[#FF2E54]/60 shadow-[0_0_16px_rgba(255,46,84,0.35)]"
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 2.0, ease: "linear" }}
+            className="absolute inset-0 rounded-full"
+            style={{
+              background:
+                "conic-gradient(from 0deg, rgba(255,46,84,0.12) 0%, #FF2E54 45%, #FDA4AF 75%, rgba(255,46,84,0.12) 100%)",
+              padding: compact ? "1.5px" : "2px",
+              WebkitMask:
+                "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+              WebkitMaskComposite: "xor",
+              maskComposite: "exclude",
+            }}
           />
+          {/* Tilted Inner Cyber Orbit */}
           <motion.span
             animate={{ rotate: -360 }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: "linear" }}
-            className="absolute inset-1 rounded-lg border border-[#FB7185]/45"
-          />
-          <motion.span
-            animate={{ scale: [0.85, 1.15, 0.85], opacity: [0.7, 1, 0.7] }}
-            transition={{ repeat: Infinity, duration: 1.1, ease: "easeInOut" }}
+            transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }}
             className={cn(
-              "rounded-full bg-gradient-to-tr from-[#FF2E54] to-[#FDA4AF]",
-              compact ? "h-1.5 w-1.5" : "h-2.5 w-2.5"
+              "absolute rounded-full border border-[#FB7185]/55",
+              compact ? "inset-0.5" : "inset-1.5 rotate-12 scale-y-75"
             )}
           />
+          {/* Geometric AURA Prism Core */}
+          <motion.svg
+            animate={{ scale: [0.92, 1.06, 0.92], opacity: [0.85, 1, 0.85] }}
+            transition={{ repeat: Infinity, duration: 1.25, ease: "easeInOut" }}
+            viewBox="0 0 24 24"
+            fill="none"
+            className={cn("relative", compact ? "h-2.5 w-2.5" : "h-6 w-6")}
+          >
+            <path
+              d="M5 19L11.2 4.5C11.5 3.8 12.5 3.8 12.8 4.5L19 19"
+              stroke="#FFFFFF"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M7.5 14.5L12 11.5L16.5 14.5"
+              stroke="#FF2E54"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </motion.svg>
         </div>
         {label && (
           <span className="text-xs font-semibold tracking-wide text-[#FDA4AF]">{label}</span>

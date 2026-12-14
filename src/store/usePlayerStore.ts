@@ -204,7 +204,7 @@ export const usePlayerStore = create<PlayerState>()(
       lyricsMap: {},
       lyricsLoading: false,
       engineInitialized: false,
-      loaderStyle: "orbital",
+      loaderStyle: "prism",
 
       initEngine: () => {
         if (get().engineInitialized) return;
@@ -793,7 +793,7 @@ export const usePlayerStore = create<PlayerState>()(
       setLoaderStyle: (style) => set({ loaderStyle: style }),
     }),
     {
-      name: "aura-player-storage-v7",
+      name: "aura-player-storage-v8",
       partialize: (state) => ({
         likedIds: state.likedIds,
         followedArtistIds: state.followedArtistIds,
