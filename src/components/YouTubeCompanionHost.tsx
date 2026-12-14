@@ -51,12 +51,13 @@ export function YouTubeCompanionHost() {
       containerRef.current.innerHTML = "";
       containerRef.current.appendChild(mountEl);
 
+      const shouldAutoplay = usePlayerStore.getState().isPlaying;
       playerRef.current = new window.YT.Player(mountEl, {
         height: "100%",
         width: "100%",
         videoId,
         playerVars: {
-          autoplay: 1,
+          autoplay: shouldAutoplay ? 1 : 0,
           controls: 0,
           modestbranding: 1,
           rel: 0,
@@ -67,13 +68,21 @@ export function YouTubeCompanionHost() {
             audioEngine.setYouTubePlayer(ev.target);
             const state = usePlayerStore.getState();
             audioEngine.setVolume(state.volume, state.muted);
-            if (state.isPlaying) ev.target.playVideo();
+            if (state.isPlaying) {
+              ev.target.playVideo();
+            } else {
+              ev.target.pauseVideo();
+            }
           },
           onStateChange: (ev) => {
             // 0 = ended, 1 = playing, 2 = paused
             if (ev.data === 0) {
               void usePlayerStore.getState().nextTrack(true);
             } else if (ev.data === 1) {
+              if (!usePlayerStore.getState().isPlaying) {
+                playerRef.current?.pauseVideo();
+                return;
+              }
               usePlayerStore.setState({ isPlaying: true });
             } else if (ev.data === 2) {
               usePlayerStore.setState({ isPlaying: false });

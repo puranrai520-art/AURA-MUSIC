@@ -156,16 +156,24 @@ export async function tryResolveYouTubeFullTrack(track: Track): Promise<Track | 
   try {
     const res = await fetch(
       `/api/youtube-search?q=${encodeURIComponent(`${track.title} ${track.artist}`)}`,
-      { signal: AbortSignal.timeout(8000) }
+      { signal: AbortSignal.timeout(10000) }
     );
     if (!res.ok) return null;
     const json = (await res.json()) as { configured?: boolean; tracks?: Track[] };
-    const first = json.tracks?.[0];
-    if (!json.configured || !first?.youtubeId) return null;
+    const list = json.tracks || [];
+    const first = list[0];
+    if (!first?.youtubeId) return null;
+    const candidates = list
+      .map((t) => t.youtubeId)
+      .filter((id): id is string => Boolean(id))
+      .slice(0, 5);
     return {
       ...track,
       source: "youtube",
+      streamUrl: "",
+      fallbackStreamUrl: track.fallbackStreamUrl || track.streamUrl,
       youtubeId: first.youtubeId,
+      youtubeCandidates: candidates,
       duration: track.duration > 35 ? track.duration : first.duration,
       canDownload: false,
       qualityLabel: "Full Audio",

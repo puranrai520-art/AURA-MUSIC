@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Download, Film, Heart, Music2, Plus, Shuffle, Sparkles } from "lucide-react";
+import { Clock, Download, Heart, Music2, Plus, Shuffle, Sparkles } from "lucide-react";
 import { AuraLoader } from "@/components/AuraLoader";
 import { TrackRow } from "@/components/TrackRow";
 import { cn } from "@/lib/format";
@@ -34,7 +34,6 @@ export function LibraryDownloadsView({
   const setActivePlaylistId = usePlayerStore((s) => s.setActivePlaylistId);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
   const setCreatePlaylistModalOpen = usePlayerStore((s) => s.setCreatePlaylistModalOpen);
-  const setPromoAdModalOpen = usePlayerStore((s) => s.setPromoAdModalOpen);
 
   const downloadedTracks = catalog.filter(
     (t) => downloadedIds.includes(t.id) || t.source === "local"
@@ -100,15 +99,6 @@ export function LibraryDownloadsView({
           >
             <Plus className="h-3.5 w-3.5" />
             Create Playlist
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setPromoAdModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2E54]/35 bg-[#FF2E54]/12 px-4 py-2.5 text-xs font-bold text-[#FDA4AF] transition-colors hover:bg-[#FF2E54] hover:text-white"
-          >
-            <Film className="h-3.5 w-3.5" />
-            Spotify Ad Demo
           </button>
         </div>
       </div>

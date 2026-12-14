@@ -26,6 +26,7 @@ import { getOfflineAudioUrl, getOfflineLyrics } from "@/lib/offlineStorage";
 import { tryResolveYouTubeFullTrack } from "@/lib/providers";
 
 const failedFallbackTracks = new Set<string>();
+const failedYoutubeIds = new Set<string>();
 
 const DEFAULT_PALETTE: PaletteColors = {
   primary: "#FF2E54",
@@ -67,7 +68,6 @@ interface PlayerState {
   sleepModalOpen: boolean;
   syncModalOpen: boolean;
   authModalOpen: boolean;
-  promoAdModalOpen: boolean;
   nowPlayingOpen: boolean;
   nowPlayingTab: NowPlayingTab;
   activeView: AppView;
@@ -110,7 +110,6 @@ interface PlayerState {
   setSleepModalOpen: (open: boolean) => void;
   setSyncModalOpen: (open: boolean) => void;
   setAuthModalOpen: (open: boolean) => void;
-  setPromoAdModalOpen: (open: boolean) => void;
   applyCloudSnapshot: (snap: {
     likedIds: string[];
     followedArtistIds: string[];
@@ -189,7 +188,6 @@ export const usePlayerStore = create<PlayerState>()(
       sleepModalOpen: false,
       syncModalOpen: false,
       authModalOpen: false,
-      promoAdModalOpen: false,
       nowPlayingOpen: false,
       nowPlayingTab: "up-next",
       activeView: "home",
@@ -535,7 +533,6 @@ export const usePlayerStore = create<PlayerState>()(
       setSleepModalOpen: (open) => set({ sleepModalOpen: open }),
       setSyncModalOpen: (open) => set({ syncModalOpen: open }),
       setAuthModalOpen: (open) => set({ authModalOpen: open }),
-      setPromoAdModalOpen: (open) => set({ promoAdModalOpen: open }),
       applyCloudSnapshot: (snap) =>
         set((s) => ({
           likedIds: snap.likedIds.length ? snap.likedIds : s.likedIds,
@@ -727,34 +724,61 @@ export const usePlayerStore = create<PlayerState>()(
       },
 
       recoverFromPlaybackError: async (trackId) => {
-        if (failedFallbackTracks.has(trackId)) {
-          await get().nextTrack(true);
-          return;
-        }
-        failedFallbackTracks.add(trackId);
-
         const state = get();
         const failingTrack =
           state.queue.find((t) => t.id === trackId) ||
           state.catalog.find((t) => t.id === trackId);
         if (!failingTrack) return;
 
-        // Try alternate YouTube embeddable upload first if currently a YouTube track
+        if (failingTrack.youtubeId) {
+          failedYoutubeIds.add(failingTrack.youtubeId);
+        }
+
+        // 1. Try next pre-verified embeddable candidate attached to this track immediately
+        const nextLocalCand = (failingTrack.youtubeCandidates || []).find(
+          (id) => id && !failedYoutubeIds.has(id)
+        );
+        if (nextLocalCand) {
+          const swapped: Track = {
+            ...failingTrack,
+            source: "youtube",
+            youtubeId: nextLocalCand,
+          };
+          set((s) => ({
+            catalog: s.catalog.map((t) => (t.id === swapped.id ? swapped : t)),
+            queue: s.queue.map((t) => (t.id === swapped.id ? swapped : t)),
+          }));
+          await audioEngine.loadAndPlay(swapped, swapped.streamUrl, true);
+          return;
+        }
+
+        if (failedFallbackTracks.has(trackId)) {
+          await get().nextTrack(true);
+          return;
+        }
+        failedFallbackTracks.add(trackId);
+
+        // 2. Fetch fresh oEmbed-verified YouTube candidates
         if (failingTrack.source === "youtube") {
           try {
             const res = await fetch(
-              `/api/youtube-search?q=${encodeURIComponent(`${failingTrack.title} ${failingTrack.artist} official audio`)}`,
-              { signal: AbortSignal.timeout(4500) }
+              `/api/youtube-search?q=${encodeURIComponent(`${failingTrack.title} ${failingTrack.artist}`)}`,
+              { signal: AbortSignal.timeout(7000) }
             );
             if (res.ok) {
               const json = (await res.json()) as { tracks?: Track[] };
-              const alt = (json.tracks || []).find(
-                (cand) => cand.youtubeId && cand.youtubeId !== failingTrack.youtubeId
+              const freshList = (json.tracks || []).filter(
+                (cand) => cand.youtubeId && !failedYoutubeIds.has(cand.youtubeId)
               );
+              const alt = freshList[0];
               if (alt?.youtubeId) {
                 const swapped: Track = {
                   ...failingTrack,
                   youtubeId: alt.youtubeId,
+                  youtubeCandidates: freshList
+                    .map((c) => c.youtubeId)
+                    .filter((id): id is string => Boolean(id))
+                    .slice(0, 5),
                   duration: alt.duration || failingTrack.duration,
                 };
                 set((s) => ({
@@ -771,11 +795,13 @@ export const usePlayerStore = create<PlayerState>()(
           }
         }
 
-        // Fall back to direct audio streamUrl (e.g. iTunes AAC preview) if available
-        if (failingTrack.streamUrl && failingTrack.streamUrl.startsWith("http")) {
+        // 3. Only if all YouTube candidates fail, use direct audio fallbackStreamUrl
+        const backupDirect = failingTrack.fallbackStreamUrl || failingTrack.streamUrl;
+        if (backupDirect && backupDirect.startsWith("http")) {
           const directTrack: Track = {
             ...failingTrack,
             source: "itunes",
+            streamUrl: backupDirect,
             youtubeId: undefined,
             qualityLabel: "Fallback Preview",
           };

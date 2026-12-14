@@ -70,7 +70,9 @@ export interface Track {
   artwork: string;
   source: TrackSource;
   streamUrl: string;
+  fallbackStreamUrl?: string;
   youtubeId?: string;
+  youtubeCandidates?: string[];
   canDownload: boolean;
   moods: MoodFilter[];
   genre?: string;

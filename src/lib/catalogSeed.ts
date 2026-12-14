@@ -11,9 +11,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 268,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/9f/13/ca/9f13ca3b-e533-03e0-f19a-f0aaa774581d/196589311191.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/4c/5c/384c5c8f-3ff8-e457-b2f7-3158ce108649/mzaf_12389299033886433185.plus.aac.p.m4a",
+    youtubeId: "v-JquUKwg7o",
+    youtubeCandidates: ["v-JquUKwg7o", "W1S9AbHpWFY", "6RdS6wLu7RY"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Chill", "Late Night"],
     genre: "Bollywood",
@@ -30,9 +34,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 161,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/94/80/be/9480bec1-6ca2-5bae-a7da-d0e7c45633ce/859779847831_cover.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8b/3e/03/8b3e0304-16a6-6ea6-800a-653af41d8cf0/mzaf_7225873578662047446.plus.aac.p.m4a",
+    youtubeId: "-mgGnx1p3b8",
+    youtubeCandidates: ["-mgGnx1p3b8", "wUelhF_6518", "x8f1U9MNfhk"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Workout", "Energize"],
     genre: "Punjabi",
@@ -49,9 +57,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 155,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/18/d2/f5/18d2f5df-7587-d690-8b55-10951cd45b8d/5054197755538_cover.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/cf/8b/2c/cf8b2c02-308f-fc18-2923-f2ad53767189/mzaf_9192924391156277201.plus.aac.p.m4a",
+    youtubeId: "-Chif1XK2e8",
+    youtubeCandidates: ["-Chif1XK2e8", "cWMxCE2HTag", "zjr78P_wZpQ"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Chill", "Late Night"],
     genre: "Punjabi",
@@ -68,9 +80,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 176,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/47/47/ac/4747ac85-1658-64ae-bc82-220a4d6213d5/859747478890_cover.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e8/84/c8/e884c82f-7136-54d8-6754-6b45c6968f29/mzaf_11726474689882106813.plus.aac.p.m4a",
+    youtubeId: "38Hc9vK5OF4",
+    youtubeCandidates: ["38Hc9vK5OF4", "EIN3TFCjVko", "EUJtrKvzucQ"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Late Night", "Energize"],
     genre: "Punjabi Synth",
@@ -87,9 +103,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 270,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f1/3b/99/f13b99e6-84f7-a5d8-1be7-e82ebcc6354f/3616408758275.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/67/58/1a6758bc-4a21-66f0-53eb-251a8fe02823/mzaf_7835817333695150569.plus.aac.p.m4a",
+    youtubeId: "A66TYFdz8YA",
+    youtubeCandidates: ["A66TYFdz8YA", "wkNNMCU0fVw", "Ls7i4PqmRSU"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Chill", "Late Night"],
     genre: "Desi Hip-Hop",
@@ -106,9 +126,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 184,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dc/46/a9/dc46a9c9-794e-2d7a-1afb-97eb4ae0fff6/197188915704.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5f/e9/8a/5fe98aa5-660a-2f91-b53d-558fdb9ef50b/mzaf_5845186979219129320.plus.aac.p.m4a",
+    youtubeId: "9MDi9ecoXoI",
+    youtubeCandidates: ["9MDi9ecoXoI", "4tywp83zkmk", "0zM6slqqVeo"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Workout", "Energize"],
     genre: "Punjabi Hip-Hop",
@@ -125,9 +149,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 230,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/b5/92/bb/b592bb72-52e3-e756-9b26-9f56d08f47ab/16UMGIM67864.rgb.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/11/71/d6/1171d6ad-3c96-e027-2af6-58028426588c/mzaf_15137631797407745471.plus.aac.p.m4a",
+    youtubeId: "xizN47Box_Y",
+    youtubeCandidates: ["xizN47Box_Y", "34Na4j8AVgA", "Rif-RTvmmss"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Energize", "Late Night"],
     genre: "Synth-Pop",
@@ -144,9 +172,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 471,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/56/ac/41/56ac41f7-99f3-3eae-3b07-443167292c4e/8902894697408_cover.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ce/72/5e/ce725e63-6977-b281-3766-fff46d6e0c07/mzaf_7464998292185183397.plus.aac.p.m4a",
+    youtubeId: "T94PHkuydcw",
+    youtubeCandidates: ["T94PHkuydcw", "0RDI9CMilhk", "27CBPR7CSks"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Focus", "Chill"],
     genre: "Sufi · Soul",
@@ -163,9 +195,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 304,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music62/v4/46/58/97/465897ed-fe10-e218-4cac-02c69ca36ad0/191773207717.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c0/9e/90/c09e900e-8320-0334-999a-46d9058f2efa/mzaf_9198645070310953989.plus.aac.p.m4a",
+    youtubeId: "cNV5hLSa9H8",
+    youtubeCandidates: ["cNV5hLSa9H8", "cUVUs7M9TS0", "7JnKVPtRqVE"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["90s Gold", "Chill", "Late Night"],
     genre: "90s Bollywood",
@@ -182,9 +218,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 291,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/96/c9/3a/96c93aa7-1872-8297-493a-2fc72d540af0/191773221072.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/44/c0/47/44c0470f-549d-9f96-1b06-beea0bd4a117/mzaf_8942075061405540109.plus.aac.p.m4a",
+    youtubeId: "SBfPs-PMGTA",
+    youtubeCandidates: ["SBfPs-PMGTA", "ODu7OyAqK-Q", "Ki41AKu0iHc"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["90s Gold", "Chill"],
     genre: "90s Bollywood",
@@ -201,9 +241,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 469,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/68/8e/23/688e230e-bb21-815e-0c41-8b8f21ef0205/cover.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/65/1b/6d/651b6d04-5181-8367-c187-914eb7266765/mzaf_14254664281737349492.plus.aac.p.m4a",
+    youtubeId: "Yqj1_V90KJo",
+    youtubeCandidates: ["Yqj1_V90KJo", "x5qZeLdkF4w", "LbqTCTwSNe4"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["90s Gold", "Energize"],
     genre: "90s Bollywood",
@@ -220,9 +264,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 270,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/e3/5e/ba/e35eba7a-446c-c244-471d-ec8d0b9fda76/ticket.lkzganel.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/ad/3f/aead3f93-8b0a-7a7c-280e-4225268d7849/mzaf_9769062229459516690.plus.aac.p.m4a",
+    youtubeId: "C9OmyNRyz4E",
+    youtubeCandidates: ["C9OmyNRyz4E", "n_FCrCQ6-bA", "Aq_9iE1iyn0"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Workout", "Energize"],
     genre: "Punjabi Hip-Hop",
@@ -239,9 +287,13 @@ export const SEED_TRACKS: Track[] = [
     duration: 204,
     artwork:
       "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6c/11/d6/6c11d681-aa3a-d59e-4c2e-f77e181026ab/190295092665.jpg/600x600bb.jpg",
-    source: "itunes",
-    streamUrl:
+    source: "youtube",
+    streamUrl: "",
+    fallbackStreamUrl:
       "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/59/dc/4d/59dc4dda-93ff-8f1c-c536-f005f6ea6af5/mzaf_3066686759813252385.plus.aac.p.m4a",
+    youtubeId: "TUVcZfQe-Kw",
+    youtubeCandidates: ["TUVcZfQe-Kw", "oJQlayyv8UA", "ovG2QwiObhk"],
+    qualityLabel: "Full Audio",
     canDownload: false,
     moods: ["Energize", "Workout"],
     genre: "English Pop",

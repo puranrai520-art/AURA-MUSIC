@@ -13,7 +13,6 @@ import { LibraryDownloadsView } from "@/components/LibraryDownloadsView";
 import { NeonFullscreenOverlay } from "@/components/NeonFullscreenOverlay";
 import { NowPlayingSheet } from "@/components/NowPlayingSheet";
 import { PlaylistModals } from "@/components/PlaylistModals";
-import { PromoAdModal } from "@/components/PromoAdModal";
 import { RightNowPlayingDock } from "@/components/RightNowPlayingDock";
 import { SearchVibeView } from "@/components/SearchVibeView";
 import { ShareCardModal } from "@/components/ShareCardModal";
@@ -185,7 +184,6 @@ export function MusicAppShell() {
       <ShareCardModal onToast={showToast} />
       <UtilityModals onToast={showToast} />
       <AuthModal onToast={showToast} />
-      <PromoAdModal />
       <LaunchSplash />
       <YouTubeCompanionHost />
 

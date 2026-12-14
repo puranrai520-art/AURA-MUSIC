@@ -92,7 +92,127 @@ function parseTextDuration(text?: string): number {
   return 210;
 }
 
+function extractVideoRenderersFromTree(json: unknown, query: string): Track[] {
+  const candidates: Array<{ track: Track; score: number }> = [];
+  const seen = new Set<string>();
+
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== "object" || candidates.length >= 16) return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    const obj = node as Record<string, unknown>;
+    const vr = obj.videoRenderer as Record<string, unknown> | undefined;
+    if (vr && typeof vr.videoId === "string" && isValidYouTubeId(vr.videoId)) {
+      const videoId = vr.videoId;
+      if (!seen.has(videoId)) {
+        seen.add(videoId);
+        const titleRuns = (vr.title as { runs?: Array<{ text?: string }> } | undefined)?.runs;
+        const rawTitle = titleRuns?.map((r) => r.text || "").join("") || "YouTube Track";
+        const ownerRuns = (vr.ownerText as { runs?: Array<{ text?: string }> } | undefined)?.runs;
+        const rawChannel = ownerRuns?.[0]?.text || "YouTube Music";
+        const durText = (vr.lengthText as { simpleText?: string } | undefined)?.simpleText;
+        const dur = parseTextDuration(durText);
+        if (dur >= 65 && dur <= 900) {
+          candidates.push({
+            track: {
+              id: `yt-${videoId}`,
+              title: cleanVideoTitle(rawTitle) || rawTitle,
+              artist: rawChannel.replace(/ - Topic$/i, ""),
+              album: "Single",
+              duration: dur,
+              artwork: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+              source: "youtube",
+              streamUrl: "",
+              youtubeId: videoId,
+              canDownload: false,
+              moods: ["Energize", "Late Night"],
+              genre: "Music",
+              qualityLabel: "Full Audio",
+              bpm: 108,
+            },
+            score: scoreYouTubeCandidate(rawTitle, rawChannel, dur, query),
+          });
+        }
+      }
+    }
+    for (const val of Object.values(obj)) {
+      if (val && typeof val === "object") walk(val);
+    }
+  };
+
+  walk(json);
+  return candidates
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10)
+    .map((c) => c.track);
+}
+
+async function filterEmbeddableTracks(tracks: Track[]): Promise<Track[]> {
+  if (tracks.length === 0) return [];
+  const checks = await Promise.all(
+    tracks.slice(0, 8).map(async (tr) => {
+      if (!tr.youtubeId) return null;
+      try {
+        const res = await fetch(
+          `https://www.youtube.com/oembed?url=${encodeURIComponent(
+            `https://www.youtube.com/watch?v=${tr.youtubeId}`
+          )}&format=json`,
+          { signal: AbortSignal.timeout(2200) }
+        );
+        return res.ok ? tr : null;
+      } catch {
+        return null;
+      }
+    })
+  );
+  const embeddable = checks.filter((t): t is Track => Boolean(t));
+  const finalPool = embeddable.length > 0 ? embeddable : tracks.slice(0, 5);
+  const candIds = finalPool
+    .map((t) => t.youtubeId)
+    .filter((id): id is string => Boolean(id))
+    .slice(0, 5);
+  return finalPool.map((t) => ({ ...t, youtubeCandidates: candIds }));
+}
+
+async function fetchYouTubeInnertubeFallback(query: string): Promise<Track[]> {
+  try {
+    const res = await fetch("https://www.youtube.com/youtubei/v1/search?prettyPrint=false", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      body: JSON.stringify({
+        context: {
+          client: {
+            clientName: "WEB",
+            clientVersion: "2.20241201.00.00",
+            hl: "en",
+            gl: "IN",
+          },
+        },
+        query: `${query} song`,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as unknown;
+    const rawTracks = extractVideoRenderersFromTree(json, query);
+    return await filterEmbeddableTracks(rawTracks);
+  } catch {
+    return [];
+  }
+}
+
 async function fetchYouTubePublicFallback(query: string): Promise<Track[]> {
+  const innertube = await fetchYouTubeInnertubeFallback(query);
+  if (innertube.length > 0) return innertube;
+
   try {
     const res = await fetch(
       `https://www.youtube.com/results?search_query=${encodeURIComponent(`${query} song`)}`,
@@ -103,7 +223,7 @@ async function fetchYouTubePublicFallback(query: string): Promise<Track[]> {
           "Accept-Language": "en-US,en;q=0.9",
         },
         cache: "no-store",
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(7000),
       }
     );
     if (!res.ok) return [];
@@ -115,61 +235,8 @@ async function fetchYouTubePublicFallback(query: string): Promise<Track[]> {
     const end = html.indexOf(";</script>", start);
     if (end === -1) return [];
     const json = JSON.parse(html.slice(start, end)) as unknown;
-
-    const candidates: Array<{ track: Track; score: number }> = [];
-    const seen = new Set<string>();
-
-    const walk = (node: unknown) => {
-      if (!node || typeof node !== "object" || candidates.length >= 16) return;
-      if (Array.isArray(node)) {
-        for (const item of node) walk(item);
-        return;
-      }
-      const obj = node as Record<string, unknown>;
-      const vr = obj.videoRenderer as Record<string, unknown> | undefined;
-      if (vr && typeof vr.videoId === "string" && isValidYouTubeId(vr.videoId)) {
-        const videoId = vr.videoId;
-        if (!seen.has(videoId)) {
-          seen.add(videoId);
-          const titleRuns = (vr.title as { runs?: Array<{ text?: string }> } | undefined)?.runs;
-          const rawTitle = titleRuns?.map((r) => r.text || "").join("") || "YouTube Track";
-          const ownerRuns = (vr.ownerText as { runs?: Array<{ text?: string }> } | undefined)?.runs;
-          const rawChannel = ownerRuns?.[0]?.text || "YouTube Music";
-          const durText = (vr.lengthText as { simpleText?: string } | undefined)?.simpleText;
-          const dur = parseTextDuration(durText);
-          if (dur >= 65 && dur <= 900) {
-            candidates.push({
-              track: {
-                id: `yt-${videoId}`,
-                title: cleanVideoTitle(rawTitle) || rawTitle,
-                artist: rawChannel.replace(/ - Topic$/i, ""),
-                album: "Single",
-                duration: dur,
-                artwork: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
-                source: "youtube",
-                streamUrl: "",
-                youtubeId: videoId,
-                canDownload: false,
-                moods: ["Energize", "Late Night"],
-                genre: "Music",
-                qualityLabel: "Full Audio",
-                bpm: 108,
-              },
-              score: scoreYouTubeCandidate(rawTitle, rawChannel, dur, query),
-            });
-          }
-        }
-      }
-      for (const val of Object.values(obj)) {
-        if (val && typeof val === "object") walk(val);
-      }
-    };
-
-    walk(json);
-    return candidates
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 8)
-      .map((c) => c.track);
+    const rawTracks = extractVideoRenderersFromTree(json, query);
+    return await filterEmbeddableTracks(rawTracks);
   } catch {
     return [];
   }
@@ -216,7 +283,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const cacheKey = `yt:v2:${query.toLowerCase()}`;
+  const cacheKey = `yt:v3:${query.toLowerCase()}`;
   const cached = await getCachedJson<Track[]>(cacheKey);
   if (cached && cached.length > 0) {
     return NextResponse.json({
@@ -326,7 +393,10 @@ export async function GET(req: NextRequest) {
         .sort((a, b) => b.score - a.score)
         .map((x) => x.track);
 
-      const mapped = scored.length > 0 ? scored : await fetchYouTubePublicFallback(query);
+      const mapped =
+        scored.length > 0
+          ? await filterEmbeddableTracks(scored)
+          : await fetchYouTubePublicFallback(query);
 
       if (mapped.length > 0) {
         await setCachedJson(cacheKey, mapped, YT_CACHE_TTL_SEC);
