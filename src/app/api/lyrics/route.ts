@@ -212,7 +212,8 @@ export async function GET(req: NextRequest) {
   }
 
   const { song, artist, isLabel, fullContext } = cleanParts(rawTitle, rawArtist);
-  const cacheKey = `lrc:v2:${song.toLowerCase()}:${artist.toLowerCase()}`;
+  const durBucket = duration > 30 ? Math.round(duration / 15) : 0;
+  const cacheKey = `lrc:v3:${song.toLowerCase()}:${artist.toLowerCase()}:${durBucket}`;
   const cached = await getCachedJson<{
     syncedLyrics: string | null;
     plainLyrics: string | null;

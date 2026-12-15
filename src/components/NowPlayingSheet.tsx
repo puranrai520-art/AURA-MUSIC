@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, Reorder } from "framer-motion";
 import {
   Ban,
@@ -37,6 +37,7 @@ interface NowPlayingSheetProps {
 export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const lrcInputRef = useRef<HTMLInputElement | null>(null);
+  const sheetLyricRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const open = usePlayerStore((s) => s.nowPlayingOpen);
   const tab = usePlayerStore((s) => s.nowPlayingTab);
@@ -56,6 +57,9 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
   const palette = usePlayerStore((s) => s.palette);
   const lyricsMap = usePlayerStore((s) => s.lyricsMap);
   const hinglishLyrics = usePlayerStore((s) => s.hinglishLyrics);
+  const lyricOffsetSec = usePlayerStore((s) => s.lyricOffsetSec);
+  const adjustLyricOffset = usePlayerStore((s) => s.adjustLyricOffset);
+  const resetLyricOffset = usePlayerStore((s) => s.resetLyricOffset);
   const loaderStyle = usePlayerStore((s) => s.loaderStyle);
 
   const setNowPlayingOpen = usePlayerStore((s) => s.setNowPlayingOpen);
@@ -76,6 +80,19 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
   const openAlbumView = usePlayerStore((s) => s.openAlbumView);
   const setLyricsForTrack = usePlayerStore((s) => s.setLyricsForTrack);
 
+  const lyrics = currentTrack ? lyricsMap[currentTrack.id] : undefined;
+  const activeLineIdx = lyrics
+    ? findActiveLineIndex(lyrics.lines, Math.max(0, currentTime + lyricOffsetSec))
+    : -1;
+
+  useEffect(() => {
+    if (!open || tab !== "lyrics" || activeLineIdx < 0) return;
+    const el = sheetLyricRefs.current[activeLineIdx];
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [open, tab, activeLineIdx]);
+
   if (!currentTrack) return null;
 
   const effectiveDuration = Math.max(duration || currentTrack.duration || 1, 1);
@@ -84,9 +101,6 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
   const isDownloaded =
     downloadedIds.includes(currentTrack.id) || currentTrack.source === "local";
   const isDownloading = downloadingIds.includes(currentTrack.id);
-
-  const lyrics = lyricsMap[currentTrack.id];
-  const activeLineIdx = lyrics ? findActiveLineIndex(lyrics.lines, currentTime) : -1;
   const rawPreviewLine =
     (lyrics && activeLineIdx >= 0 ? lyrics.lines[activeLineIdx]?.text : lyrics?.lines[0]?.text) ||
     "Tap for Neon Lyrics Mode";
@@ -529,20 +543,49 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
 
               {tab === "lyrics" && (
                 <div className="space-y-3 py-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-[#94A3B8]">
                       {lyrics?.synced ? "LRCLIB Time-Synced" : "Lyrics Preview"}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNowPlayingOpen(false);
-                        setNeonMode(true);
-                      }}
-                      className="rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold text-accent"
-                    >
-                      Open Neon Fullscreen
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {lyrics?.synced && (
+                        <div className="flex items-center gap-0.5 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-white/85">
+                          <button
+                            type="button"
+                            onClick={() => adjustLyricOffset(-0.5)}
+                            className="rounded-full px-1 hover:bg-white/15"
+                          >
+                            -0.5s
+                          </button>
+                          <button
+                            type="button"
+                            onClick={resetLyricOffset}
+                            className="px-1 text-accent-soft tabular-nums"
+                          >
+                            {lyricOffsetSec === 0
+                              ? "Sync"
+                              : `${lyricOffsetSec > 0 ? "+" : ""}${lyricOffsetSec.toFixed(1)}s`}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => adjustLyricOffset(0.5)}
+                            className="rounded-full px-1 hover:bg-white/15"
+                          >
+                            +0.5s
+                          </button>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNowPlayingOpen(false);
+                          setNeonMode(true);
+                        }}
+                        className="rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold text-accent"
+                      >
+                        Open Neon Fullscreen
+                      </button>
+                    </div>
                   </div>
                   <div className="space-y-2.5">
                     {(lyrics?.lines || []).map((line, i) => {
@@ -550,14 +593,22 @@ export function NowPlayingSheet({ onToast }: NowPlayingSheetProps) {
                       return (
                         <button
                           key={line.id}
+                          ref={(el) => {
+                            sheetLyricRefs.current[i] = el;
+                          }}
                           type="button"
                           onClick={() => seekTo(line.time)}
                           className={cn(
                             "block w-full text-left font-display text-base font-bold transition-all",
                             active
-                              ? "text-[#F8FAFC] scale-[1.01]"
+                              ? "border-l-2 border-accent pl-2.5 text-white scale-[1.01]"
                               : "text-white/35 hover:text-white/70"
                           )}
+                          style={
+                            active
+                              ? { textShadow: "0 0 18px rgba(var(--accent-rgb), 0.7)" }
+                              : undefined
+                          }
                         >
                           {hinglishLyrics ? toHinglish(line.text) : line.text}
                         </button>

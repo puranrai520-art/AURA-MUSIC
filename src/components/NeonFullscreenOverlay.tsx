@@ -86,7 +86,9 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
   const lyrics = currentTrack ? lyricsMap[currentTrack.id] : undefined;
   const lines = lyrics?.lines || [];
   const effectiveClock =
-    isPlaying && smoothKineticTime >= currentTime ? smoothKineticTime : currentTime;
+    isPlaying && Math.abs(smoothKineticTime - currentTime) < 0.35
+      ? smoothKineticTime
+      : currentTime;
   const syncedTime = Math.max(0, effectiveClock + lyricOffsetSec);
   const activeIdx = findActiveLineIndex(lines, syncedTime);
 
@@ -174,16 +176,24 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
         setBeatScale(1 + metrics.beatPulse * 0.045);
       }
 
+      const themeColors =
+        state.uiTheme === "ultraviolet"
+          ? { p: "168, 85, 247", s: "236, 72, 153", bg: "#050310" }
+          : state.uiTheme === "emerald"
+            ? { p: "16, 245, 168", s: "34, 211, 238", bg: "#04090c" }
+            : { p: "56, 189, 248", s: "129, 140, 248", bg: "#030612" };
+
       ctx.clearRect(0, 0, w, h);
 
-      // Midnight Cosmic Abyssal backdrop tinted to active album palette (no harsh red)
-      ctx.fillStyle = "#030612";
+      // Midnight Cosmic Abyssal backdrop harmonized with active UI Theme + Song Album Palette
+      ctx.fillStyle = themeColors.bg;
       ctx.fillRect(0, 0, w, h);
 
       const bgWash = ctx.createLinearGradient(0, 0, 0, h);
-      bgWash.addColorStop(0, `rgba(${state.palette.primaryRgb}, ${0.22 + metrics.bass * 0.1})`);
-      bgWash.addColorStop(0.5, `rgba(${state.palette.secondaryRgb}, ${0.11 + metrics.mid * 0.07})`);
-      bgWash.addColorStop(1, "#02040b");
+      bgWash.addColorStop(0, `rgba(${state.palette.primaryRgb}, ${0.2 + metrics.bass * 0.1})`);
+      bgWash.addColorStop(0.42, `rgba(${themeColors.p}, ${0.14 + metrics.mid * 0.08})`);
+      bgWash.addColorStop(0.76, `rgba(${themeColors.s}, ${0.09 + metrics.treble * 0.06})`);
+      bgWash.addColorStop(1, themeColors.bg);
       ctx.fillStyle = bgWash;
       ctx.fillRect(0, 0, w, h);
 
@@ -191,8 +201,8 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
       const cx = w * (0.5 + Math.sin(tNow * 0.24) * 0.1);
       const cy = h * (0.4 + Math.cos(tNow * 0.18) * 0.08);
       const orb = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.56);
-      orb.addColorStop(0, `rgba(${state.palette.primaryRgb}, ${0.24 + metrics.beatPulse * 0.18})`);
-      orb.addColorStop(0.45, `rgba(${state.palette.secondaryRgb}, ${0.12 + metrics.beatPulse * 0.08})`);
+      orb.addColorStop(0, `rgba(${themeColors.p}, ${0.22 + metrics.beatPulse * 0.16})`);
+      orb.addColorStop(0.45, `rgba(${state.palette.primaryRgb}, ${0.14 + metrics.beatPulse * 0.1})`);
       orb.addColorStop(1, "rgba(2, 4, 11, 0)");
       ctx.fillStyle = orb;
       ctx.fillRect(0, 0, w, h);
@@ -228,7 +238,7 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
         }
         ctx.beginPath();
         ctx.arc(w * 0.5, h * 0.48, ring.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(${state.palette.primaryRgb}, ${ring.alpha})`;
+        ctx.strokeStyle = `rgba(${themeColors.p}, ${ring.alpha})`;
         ctx.lineWidth = 1.6;
         ctx.stroke();
       }
@@ -249,11 +259,13 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
         const py = p.y * h;
         const twinkle = 0.65 + 0.35 * Math.sin(tNow * 2.6 + p.hueMix * 12);
         const rgb =
-          p.hueMix > 0.72
+          p.hueMix > 0.78
             ? "252, 211, 77"
-            : p.hueMix > 0.32
-              ? state.palette.primaryRgb
-              : state.palette.secondaryRgb;
+            : p.hueMix > 0.48
+              ? themeColors.p
+              : p.hueMix > 0.24
+                ? state.palette.primaryRgb
+                : themeColors.s;
         ctx.beginPath();
         ctx.arc(px, py, p.size, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(${rgb}, ${p.alpha * twinkle * (0.65 + metrics.beatPulse * 0.45)})`;
@@ -348,7 +360,7 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
               </button>
 
               {lyrics?.synced && (
-                <div className="hidden items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] font-semibold text-white/80 backdrop-blur-md sm:flex">
+                <div className="flex items-center gap-0.5 rounded-full bg-black/45 px-2 py-1 text-[10px] font-semibold text-white/85 backdrop-blur-md sm:gap-1 sm:px-2.5 sm:text-[11px]">
                   <button
                     type="button"
                     onClick={() => adjustLyricOffset(-0.5)}
@@ -361,7 +373,7 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
                     type="button"
                     onClick={resetLyricOffset}
                     title="Reset lyric sync offset"
-                    className="px-1 text-[10px] text-white/60 tabular-nums hover:text-white"
+                    className="px-1 text-[10px] text-accent-soft tabular-nums hover:text-white"
                   >
                     {lyricOffsetSec === 0
                       ? "Sync"
@@ -409,8 +421,9 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
               <div className="no-scrollbar h-full w-full max-w-4xl overflow-y-auto py-[24vh]">
                 <div className="space-y-6 sm:space-y-8">
                   {lines.map((line, i) => {
-                    const isActive = i === activeIdx;
+                    const isActive = activeIdx >= 0 ? i === activeIdx : i === 0;
                     const isPast = activeIdx >= 0 && i < activeIdx;
+                    const isPreIntro = activeIdx < 0;
                     return (
                       <button
                         key={line.id}
@@ -422,24 +435,18 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
                         className={cn(
                           "block w-full origin-left text-left font-display text-2xl font-extrabold leading-snug tracking-tight transition-all duration-300 sm:text-4xl md:text-5xl",
                           isActive
-                            ? "scale-[1.03] border-l-4 pl-3.5 text-white"
+                            ? "scale-[1.03] border-l-4 border-accent pl-3.5 text-white"
                             : isPast
                               ? "text-white/30 blur-[0.35px] hover:text-white/75 hover:blur-none"
                               : "text-white/22 blur-[0.4px] hover:text-white/75 hover:blur-none"
                         )}
-                        style={
-                          isActive
-                            ? {
-                                borderColor: palette.primary,
-                              }
-                            : undefined
-                        }
                       >
                         {isActive && line.words.length > 0 ? (
                           <span className="flex flex-wrap gap-x-2.5 gap-y-1">
                             {line.words.map((word, wIdx) => {
-                              const isSung = syncedTime + 0.05 >= word.time;
+                              const isSung = !isPreIntro && syncedTime + 0.05 >= word.time;
                               const isCurrentWord =
+                                !isPreIntro &&
                                 syncedTime + 0.05 >= word.time &&
                                 syncedTime <= word.endTime + 0.1;
                               const isAccentWord =
@@ -454,18 +461,20 @@ export function NeonFullscreenOverlay({ onToast }: NeonFullscreenOverlayProps) {
                                       ? "scale-[1.04]"
                                       : isSung
                                         ? "text-white"
-                                        : "text-white/35"
+                                        : isPreIntro
+                                          ? "text-white/80"
+                                          : "text-white/35"
                                   )}
                                   style={
                                     isCurrentWord
                                       ? {
                                           color: "#FEF08A",
-                                          textShadow: `0 0 18px rgba(254, 240, 138, 0.8), 0 0 38px rgba(${palette.primaryRgb}, 0.95), 0 0 68px rgba(${palette.secondaryRgb}, 0.55)`,
+                                          textShadow: `0 0 18px rgba(254, 240, 138, 0.8), 0 0 36px rgba(var(--accent-rgb), 0.92), 0 0 64px rgba(${palette.primaryRgb}, 0.55)`,
                                         }
-                                      : isSung
+                                      : isSung || isPreIntro
                                         ? {
                                             color: "#F8FAFC",
-                                            textShadow: `0 0 16px rgba(${palette.primaryRgb}, 0.55)`,
+                                            textShadow: `0 0 16px rgba(var(--accent-rgb), 0.52)`,
                                           }
                                         : undefined
                                   }
