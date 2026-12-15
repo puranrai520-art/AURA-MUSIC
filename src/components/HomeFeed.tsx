@@ -112,7 +112,7 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
                 onClick={() =>
                   playlistTracks[0] && void playTrack(playlistTracks[0], playlistTracks)
                 }
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-[#FF2E54] text-white shadow-lg transition-transform hover:scale-105 disabled:opacity-40"
+                className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-ink shadow-lg transition-transform hover:scale-105 disabled:opacity-40"
                 aria-label="Play All"
               >
                 <Play className="h-5 w-5 fill-current translate-x-[1px]" />
@@ -182,7 +182,7 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
               className={cn(
                 "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
                 active
-                  ? "bg-[#FF2E54] text-white"
+                  ? "bg-accent text-accent-ink"
                   : "bg-[#232323] text-white hover:bg-[#2A2A2A]"
               )}
             >
@@ -201,9 +201,9 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
           <button
             type="button"
             onClick={() => setActivePlaylistId("pl-liked")}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2E54]/35 bg-[#FF2E54]/12 px-3 py-1.5 text-xs font-bold text-[#FDA4AF] transition-colors hover:bg-[#FF2E54] hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-accent/12 px-3 py-1.5 text-xs font-bold text-accent-soft transition-colors hover:bg-accent hover:text-accent-ink"
           >
-            <Heart className="h-3.5 w-3.5 fill-current text-[#FF2E54] group-hover:text-white" />
+            <Heart className="h-3.5 w-3.5 fill-current text-accent group-hover:text-white" />
             <span>Liked ({likedIds.length})</span>
           </button>
         </div>
@@ -235,14 +235,14 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
                 <span
                   className={cn(
                     "line-clamp-2 flex-1 text-xs font-bold sm:text-sm",
-                    active ? "text-[#FF2E54]" : "text-white"
+                    active ? "text-accent" : "text-white"
                   )}
                 >
                   {track.title}
                 </span>
                 <span
                   className={cn(
-                    "hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF2E54] text-white shadow-xl transition-all sm:flex",
+                    "hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink shadow-xl transition-all sm:flex",
                     active
                       ? "opacity-100 scale-100"
                       : "opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100"
@@ -299,7 +299,7 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
                   <p
                     className={cn(
                       "mt-2.5 truncate text-xs font-bold",
-                      active ? "text-[#FF2E54]" : "text-white"
+                      active ? "text-accent" : "text-white"
                     )}
                   >
                     {track.title}
@@ -361,7 +361,7 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
                   />
                   <span
                     className={cn(
-                      "absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#FF2E54] text-white shadow-[0_8px_20px_rgba(0,0,0,0.6)] transition-all duration-200",
+                      "absolute bottom-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-ink shadow-[0_8px_20px_rgba(0,0,0,0.6)] transition-all duration-200",
                       active
                         ? "translate-y-0 opacity-100"
                         : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
@@ -377,7 +377,7 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
                 <p
                   className={cn(
                     "mt-3 truncate text-sm font-bold",
-                    active ? "text-[#FF2E54]" : "text-white"
+                    active ? "text-accent" : "text-white"
                   )}
                 >
                   {track.title}
@@ -412,7 +412,7 @@ export function HomeFeed({ onToast }: HomeFeedProps) {
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />
-                <span className="absolute bottom-1 right-1 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-[#FF2E54] text-white opacity-0 shadow-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="absolute bottom-1 right-1 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-accent text-accent-ink opacity-0 shadow-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
                   <Play className="h-4 w-4 fill-current translate-x-[1px]" />
                 </span>
               </div>

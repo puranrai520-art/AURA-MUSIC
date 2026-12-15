@@ -120,7 +120,7 @@ export function UtilityModals({ onToast }: UtilityModalsProps) {
             >
               <div className="flex items-center justify-between pb-3">
                 <div className="flex items-center gap-2">
-                  <Moon className="h-4 w-4 text-[#FF2E54]" />
+                  <Moon className="h-4 w-4 text-accent" />
                   <h3 className="font-display text-base font-extrabold text-white">
                     Sleep Timer
                   </h3>
@@ -136,7 +136,7 @@ export function UtilityModals({ onToast }: UtilityModalsProps) {
               </div>
 
               {sleepEndsAt && (
-                <p className="mb-3 rounded-lg bg-[#FF2E54]/10 px-3 py-2 text-xs font-semibold text-[#FF2E54]">
+                <p className="mb-3 rounded-lg bg-accent/10 px-3 py-2 text-xs font-semibold text-accent">
                   Playback will pause in ~{remainingMin} min
                 </p>
               )}
@@ -154,7 +154,7 @@ export function UtilityModals({ onToast }: UtilityModalsProps) {
                     className="flex w-full items-center justify-between rounded-xl bg-white/[0.04] px-3.5 py-2.5 text-left text-xs font-bold text-white transition-colors hover:bg-white/[0.09]"
                   >
                     <span>{opt.label}</span>
-                    <span className="text-[#FF2E54]">Set</span>
+                    <span className="text-accent">Set</span>
                   </button>
                 ))}
 
@@ -196,7 +196,7 @@ export function UtilityModals({ onToast }: UtilityModalsProps) {
             >
               <div className="flex items-center justify-between pb-3">
                 <div className="flex items-center gap-2">
-                  <Cloud className="h-4 w-4 text-[#FF2E54]" />
+                  <Cloud className="h-4 w-4 text-accent" />
                   <div>
                     <h3 className="font-display text-base font-extrabold text-white">
                       AURA Cloud Sync
@@ -226,7 +226,7 @@ export function UtilityModals({ onToast }: UtilityModalsProps) {
                     value={handleInput}
                     onChange={(e) => setHandleInput(e.target.value)}
                     placeholder="e.g. puran"
-                    className="w-full rounded-xl border border-white/10 bg-[#0A0C12] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-[#0A0C12] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-accent/60 focus:outline-none"
                   />
                 </div>
 
@@ -239,7 +239,7 @@ export function UtilityModals({ onToast }: UtilityModalsProps) {
                     value={pinInput}
                     onChange={(e) => setPinInput(e.target.value)}
                     placeholder="••••"
-                    className="w-full rounded-xl border border-white/10 bg-[#0A0C12] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-[#0A0C12] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-accent/60 focus:outline-none"
                   />
                 </div>
 
@@ -255,7 +255,7 @@ export function UtilityModals({ onToast }: UtilityModalsProps) {
                     disabled={busy}
                     onClick={() => void handleCloudAction("save")}
                     className={cn(
-                      "flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#FF2E54] py-2.5 text-xs font-bold text-white hover:bg-[#FB7185] disabled:opacity-50"
+                      "flex flex-1 items-center justify-center gap-1.5 rounded-full bg-accent py-2.5 text-xs font-bold text-accent-ink hover:bg-accent-sec disabled:opacity-50"
                     )}
                   >
                     <CloudUpload className="h-3.5 w-3.5" />

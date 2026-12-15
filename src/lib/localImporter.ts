@@ -53,7 +53,7 @@ export async function importLocalAudioFiles(fileList: FileList | File[]): Promis
     let album = "Imported Audio";
     let duration = 0;
     let bitrate: number | undefined;
-    let artwork = createCoverDataUri(title || "Local Track", "#FF2E54", "#FB7185", "#07090E", 2);
+    let artwork = createCoverDataUri(title || "Local Track", "#38BDF8", "#818CF8", "#07090E", 2);
 
     try {
       const metadata = await parseBlob(file);

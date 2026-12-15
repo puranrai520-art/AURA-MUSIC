@@ -61,7 +61,7 @@ export function LeftLibraryDock() {
               onClick={() => setCreatePlaylistModalOpen(true)}
               title="Create playlist"
               aria-label="Create playlist"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-[#1F1F1F] hover:text-[#FF2E54]"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-[#1F1F1F] hover:text-accent"
             >
               <Plus className="h-5 w-5" />
             </button>
@@ -75,15 +75,15 @@ export function LeftLibraryDock() {
           className={cn(
             "mb-2.5 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left transition-colors",
             filter === "queue"
-              ? "bg-[#FF2E54]/15 text-[#FF2E54] ring-1 ring-[#FF2E54]/40"
+              ? "bg-accent/15 text-accent ring-1 ring-accent/40"
               : "bg-[#1A1D26] text-slate-200 hover:bg-[#232734]"
           )}
         >
           <span className="flex items-center gap-2 text-xs font-bold">
-            <ListMusic className="h-4 w-4 text-[#FF2E54]" />
+            <ListMusic className="h-4 w-4 text-accent" />
             <span>Active Queue</span>
           </span>
-          <span className="rounded-full bg-[#FF2E54] px-2 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
+          <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-extrabold text-accent-ink tabular-nums">
             {queue.length} {queue.length === 1 ? "song" : "songs"}
           </span>
         </button>
@@ -106,7 +106,7 @@ export function LeftLibraryDock() {
               className={cn(
                 "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
                 filter === item.id
-                  ? "bg-[#FF2E54] text-white"
+                  ? "bg-accent text-accent-ink"
                   : "bg-[#232323] text-white hover:bg-[#2A2A2A]"
               )}
             >
@@ -133,7 +133,7 @@ export function LeftLibraryDock() {
                   <span className="w-4 shrink-0 text-center text-[11px] text-[#B3B3B3] tabular-nums group-hover:hidden">
                     {idx + 1}
                   </span>
-                  <Play className="hidden h-3.5 w-3.5 w-4 shrink-0 fill-[#FF2E54] text-[#FF2E54] group-hover:block" />
+                  <Play className="hidden h-3.5 w-3.5 w-4 shrink-0 fill-accent text-accent group-hover:block" />
                   <img
                     src={tr.artwork}
                     alt={tr.title}
@@ -143,7 +143,7 @@ export function LeftLibraryDock() {
                     <p
                       className={cn(
                         "truncate text-xs font-semibold",
-                        active ? "text-[#FF2E54]" : "text-white"
+                        active ? "text-accent" : "text-white"
                       )}
                     >
                       {tr.title}
@@ -151,7 +151,7 @@ export function LeftLibraryDock() {
                     <p className="truncate text-[11px] text-[#B3B3B3]">{tr.artist}</p>
                   </div>
                   {active ? (
-                    <EqualizerBars playing={isPlaying} color="#FF2E54" />
+                    <EqualizerBars playing={isPlaying} color="var(--accent-primary)" />
                   ) : (
                     <span className="text-[11px] text-[#B3B3B3] tabular-nums">
                       {formatTime(tr.duration)}
@@ -220,7 +220,7 @@ export function LeftLibraryDock() {
                   <button
                     type="button"
                     onClick={() => setCreatePlaylistModalOpen(true)}
-                    className="mt-3 rounded-full bg-[#FF2E54] px-4 py-1.5 text-xs font-bold text-white transition-transform hover:scale-[1.04] hover:bg-[#FB7185]"
+                    className="mt-3 rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-ink transition-transform hover:scale-[1.04] hover:bg-accent-sec"
                   >
                     Create playlist
                   </button>
@@ -243,7 +243,7 @@ export function LeftLibraryDock() {
                     )}
                   >
                     {pl.id === "pl-liked" ? (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-gradient-to-br from-[#FF2E54] via-[#F43F5E] to-[#FB7185] text-white shadow-[0_0_16px_rgba(255,46,84,0.35)]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-gradient-to-br from-accent via-accent to-accent-sec text-accent-ink shadow-[0_0_16px_rgba(var(--accent-rgb),0.35)]">
                         <Heart className="h-5 w-5 fill-current" />
                       </div>
                     ) : (

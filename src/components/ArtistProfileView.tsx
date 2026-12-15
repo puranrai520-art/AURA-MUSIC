@@ -107,12 +107,12 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
           <img
             src={artist.avatar}
             alt={artist.name}
-            className="h-28 w-28 shrink-0 rounded-full border-2 border-[#FF2E54]/60 object-cover shadow-[0_0_32px_rgba(255, 46, 84,0.3)] sm:h-36 sm:w-36"
+            className="h-28 w-28 shrink-0 rounded-full border-2 border-accent/60 object-cover shadow-[0_0_32px_rgba(var(--accent-rgb),0.3)] sm:h-36 sm:w-36"
           />
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#FB7185]">
-              {artist.verified && <BadgeCheck className="h-4 w-4 fill-[#FF2E54]/20 text-[#FF2E54]" />}
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-accent-sec">
+              {artist.verified && <BadgeCheck className="h-4 w-4 fill-accent/20 text-accent" />}
               <span>Verified Artist · {artist.genre}</span>
             </div>
             <h1 className="font-display mt-1 truncate text-3xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-5xl">
@@ -130,7 +130,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
                 type="button"
                 disabled={topTracks.length === 0}
                 onClick={() => topTracks[0] && void playTrack(topTracks[0], topTracks)}
-                className="accent-gradient inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-[0_0_24px_rgba(255, 46, 84,0.35)] transition-transform hover:scale-[1.03] disabled:opacity-40"
+                className="accent-gradient inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-accent-ink shadow-[0_0_24px_rgba(var(--accent-rgb),0.35)] transition-transform hover:scale-[1.03] disabled:opacity-40"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
                 Play Top Songs
@@ -159,7 +159,7 @@ export function ArtistProfileView({ onToast }: ArtistProfileViewProps) {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-4 py-2.5 text-xs font-bold transition-all",
                   isFollowed
-                    ? "border-[#FF2E54]/50 bg-[#FF2E54]/15 text-[#FF2E54]"
+                    ? "border-accent/50 bg-accent/15 text-accent"
                     : "border-white/15 bg-black/40 text-white hover:border-white/35"
                 )}
               >

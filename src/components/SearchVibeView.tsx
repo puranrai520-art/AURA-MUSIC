@@ -184,10 +184,10 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
                   <img
                     src={ar.avatar}
                     alt={ar.name}
-                    className="h-20 w-20 rounded-full object-cover shadow-lg ring-2 ring-[#FF2E54]/40"
+                    className="h-20 w-20 rounded-full object-cover shadow-lg ring-2 ring-accent/40"
                   />
                   <p className="mt-2 w-full truncate text-xs font-bold text-white">{ar.name}</p>
-                  <span className="text-[11px] text-[#FB7185]">Open Artist</span>
+                  <span className="text-[11px] text-accent-sec">Open Artist</span>
                 </button>
               ))}
             </div>
@@ -200,7 +200,7 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
               className="flex w-full items-center justify-between rounded-lg bg-[#1F1F1F] p-4 text-left hover:bg-[#282828]"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FF2E54]/15 text-[#FF2E54]">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent/15 text-accent">
                   <PlayCircle className="h-5 w-5" />
                 </span>
                 <div>
@@ -210,7 +210,7 @@ export function SearchVibeView({ onToast }: SearchVibeViewProps) {
                   </p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#FF2E54] px-4 py-1.5 text-xs font-bold text-white">
+              <span className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-ink">
                 Play
               </span>
             </button>

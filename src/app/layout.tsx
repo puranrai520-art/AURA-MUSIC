@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07090E",
+  themeColor: "#030612",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -39,8 +39,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark h-full antialiased">
-      <body className="min-h-full bg-[#07090E] text-[#F8FAFC] selection:bg-[#FF2E54]/25 selection:text-[#FB7185]">
+    <html lang="en" data-theme="aurora" className="dark h-full antialiased">
+      <body className="min-h-full bg-[var(--bg-obsidian)] text-[#F8FAFC] selection:bg-[var(--accent-primary)]/25 selection:text-[var(--accent-soft)]">
         {children}
       </body>
     </html>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { audioEngine, YTPlayerInstance } from "@/lib/audioEngine";
+import { isNativeAndroid } from "@/lib/nativeAudioBridge";
 import { selectCurrentTrack, usePlayerStore } from "@/store/usePlayerStore";
 
 declare global {
@@ -29,12 +30,33 @@ declare global {
 export function YouTubeCompanionHost() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
+  const bgRetryCountRef = useRef(0);
   const currentTrack = usePlayerStore(selectCurrentTrack);
   const isYouTube = currentTrack?.source === "youtube" && Boolean(currentTrack.youtubeId);
   const videoId = currentTrack?.youtubeId;
 
   useEffect(() => {
+    const handleVisibility = () => {
+      if (!isYouTube || !playerRef.current) return;
+      const state = usePlayerStore.getState();
+      if (!state.isPlaying) return;
+
+      if (!document.hidden || isNativeAndroid()) {
+        try {
+          playerRef.current.playVideo();
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, [isYouTube]);
+
+  useEffect(() => {
     if (!isYouTube || !videoId) return;
+    bgRetryCountRef.current = 0;
 
     const mountPlayer = () => {
       if (!containerRef.current || !window.YT?.Player) return;
@@ -77,14 +99,37 @@ export function YouTubeCompanionHost() {
           onStateChange: (ev) => {
             // 0 = ended, 1 = playing, 2 = paused
             if (ev.data === 0) {
+              bgRetryCountRef.current = 0;
               void usePlayerStore.getState().nextTrack(true);
             } else if (ev.data === 1) {
+              bgRetryCountRef.current = 0;
               if (!usePlayerStore.getState().isPlaying) {
                 playerRef.current?.pauseVideo();
                 return;
               }
               usePlayerStore.setState({ isPlaying: true });
             } else if (ev.data === 2) {
+              const st = usePlayerStore.getState();
+              // In Android APK (or background visibility switch while user still wants playback), resist accidental background pauses
+              if (
+                st.isPlaying &&
+                st.backgroundPlayback &&
+                document.hidden &&
+                isNativeAndroid() &&
+                bgRetryCountRef.current < 3
+              ) {
+                bgRetryCountRef.current += 1;
+                window.setTimeout(() => {
+                  if (usePlayerStore.getState().isPlaying) {
+                    try {
+                      playerRef.current?.playVideo();
+                    } catch {
+                      // ignore
+                    }
+                  }
+                }, 80);
+                return;
+              }
               usePlayerStore.setState({ isPlaying: false });
             }
           },
@@ -133,4 +178,3 @@ export function YouTubeCompanionHost() {
     </div>
   );
 }
-

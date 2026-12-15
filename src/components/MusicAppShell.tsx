@@ -29,9 +29,16 @@ export function MusicAppShell() {
 
   const activeView = usePlayerStore((s) => s.activeView);
   const palette = usePlayerStore((s) => s.palette);
+  const uiTheme = usePlayerStore((s) => s.uiTheme);
   const initEngine = usePlayerStore((s) => s.initEngine);
   const addTracksToCatalog = usePlayerStore((s) => s.addTracksToCatalog);
   const mergeArtists = usePlayerStore((s) => s.mergeArtists);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.theme = uiTheme || "aurora";
+    }
+  }, [uiTheme]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -143,7 +150,7 @@ export function MusicAppShell() {
   }, [sleepTimerEndsAt]);
 
   return (
-    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[#050609] text-white">
+    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--bg-obsidian)] text-white">
       {/* Spotify-style Global Top Search Header */}
       <div className="relative z-20 shrink-0 px-3 pt-2.5 pb-2 lg:px-4">
         <TopSearchBar />

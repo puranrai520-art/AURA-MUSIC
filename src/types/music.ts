@@ -16,6 +16,7 @@ export type MoodFilter =
   | "Late Night";
 
 export type AuraLoaderVariant = "waveform" | "orbital" | "prism";
+export type AuraThemePreset = "aurora" | "ultraviolet" | "emerald";
 
 export type RepeatMode = "off" | "all" | "one";
 export type NeonSubMode = "calm" | "kinetic";
@@ -24,10 +25,10 @@ export type LibraryFilter = "all" | "playlists" | "downloaded" | "artists";
 export type NowPlayingTab = "up-next" | "lyrics" | "related";
 
 export interface PaletteColors {
-  primary: string; // hex e.g. #FF2E54
-  secondary: string; // hex e.g. #FB7185
-  primaryRgb: string; // "255, 46, 84"
-  secondaryRgb: string; // "251, 113, 133"
+  primary: string; // hex e.g. #38BDF8
+  secondary: string; // hex e.g. #818CF8
+  primaryRgb: string; // "56, 189, 248"
+  secondaryRgb: string; // "129, 140, 248"
 }
 
 export interface LyricWord {

@@ -10,7 +10,7 @@ export interface AuraAudioFocusPluginInterface {
   ): Promise<{ remove: () => Promise<void> }>;
   addListener(
     eventName: "mediaControlAction",
-    listenerFunc: (event: { action: "toggle" | "next" }) => void
+    listenerFunc: (event: { action: "toggle" | "play" | "pause" | "next" | "prev" }) => void
   ): Promise<{ remove: () => Promise<void> }>;
 }
 
@@ -48,8 +48,11 @@ export function initNativeAudioListeners(handlers: {
   onFocusPause: () => void;
   onFocusDuck: () => void;
   onFocusResume: () => void;
+  onRemotePlay: () => void;
+  onRemotePause: () => void;
   onRemoteToggle: () => void;
   onRemoteNext: () => void;
+  onRemotePrev: () => void;
 }) {
   if (listenersInitialized || !isNativeAndroid()) return;
   listenersInitialized = true;
@@ -62,8 +65,11 @@ export function initNativeAudioListeners(handlers: {
     });
 
     void AuraAudioFocus.addListener("mediaControlAction", (ev) => {
-      if (ev.action === "toggle") handlers.onRemoteToggle();
+      if (ev.action === "play") handlers.onRemotePlay();
+      else if (ev.action === "pause") handlers.onRemotePause();
+      else if (ev.action === "toggle") handlers.onRemoteToggle();
       else if (ev.action === "next") handlers.onRemoteNext();
+      else if (ev.action === "prev") handlers.onRemotePrev();
     });
   } catch {
     // Ignore listener registration errors outside native shell

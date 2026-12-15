@@ -39,6 +39,7 @@ class AudioEngine {
   private onEnded?: VoidCallback;
   private onPlayStateChange?: (playing: boolean) => void;
   private ytPoller: number | null = null;
+  private lastPositionSyncAt = 0;
 
   public initAudioElement(
     onTimeUpdate: TimeCallback,
@@ -54,6 +55,14 @@ class AudioEngine {
     const audio = new Audio();
     audio.crossOrigin = "anonymous";
     audio.preload = "auto";
+    audio.setAttribute("playsinline", "true");
+    audio.setAttribute("webkit-playsinline", "true");
+
+    document.addEventListener("visibilitychange", () => {
+      if (this.ctx && this.ctx.state === "suspended" && this.audio && !this.audio.paused) {
+        void this.ctx.resume().catch(() => {});
+      }
+    });
 
     audio.addEventListener("timeupdate", () => {
       if (this.activeSource !== "youtube") {
@@ -97,6 +106,10 @@ class AudioEngine {
 
   private ensureWebAudioConnected() {
     if (!this.audio || typeof window === "undefined") return;
+    // Keep HTML5 <audio> direct on mobile browsers/WebViews so OS AudioContext suspension never mutes background playback
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      return;
+    }
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -363,6 +376,28 @@ class AudioEngine {
       navigator.mediaSession.playbackState = state;
     } catch {
       // ignore
+    }
+  }
+
+  public updateMediaSessionPosition(position: number, duration: number) {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
+    const now = Date.now();
+    if (now - this.lastPositionSyncAt < 950) return;
+    this.lastPositionSyncAt = now;
+    try {
+      if (
+        typeof navigator.mediaSession.setPositionState === "function" &&
+        Number.isFinite(duration) &&
+        duration > 0
+      ) {
+        navigator.mediaSession.setPositionState({
+          duration,
+          playbackRate: 1,
+          position: Math.max(0, Math.min(duration, position)),
+        });
+      }
+    } catch {
+      // ignore unsupported setPositionState payloads
     }
   }
 

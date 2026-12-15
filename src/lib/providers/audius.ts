@@ -53,7 +53,7 @@ function normalizeAudiusTrack(raw: AudiusRawTrack, host: string): Track {
     raw.artwork?.["480x480"] ||
     raw.artwork?.["1000x1000"] ||
     raw.artwork?.["150x150"] ||
-    createCoverDataUri(raw.title || "Audius", "#FF2E54", "#FB7185", "#07090E", 0);
+    createCoverDataUri(raw.title || "Audius", "#38BDF8", "#818CF8", "#07090E", 0);
 
   return {
     id: `audius-${raw.id}`,

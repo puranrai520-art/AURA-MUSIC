@@ -2,6 +2,7 @@ package app.aura.music;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
@@ -16,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AuraAudioFocusPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -30,6 +32,16 @@ public class MainActivity extends BridgeActivity {
                     1001
                 );
             }
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        // Keep WebView media & JS queue timers alive when user switches apps or locks screen while music is playing
+        if (AuraMediaService.isServicePlaying && getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().onResume();
+            getBridge().getWebView().resumeTimers();
         }
     }
 }

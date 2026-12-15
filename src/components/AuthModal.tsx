@@ -165,16 +165,16 @@ export function AuthModal({ onToast }: AuthModalProps) {
 
             {authUser ? (
               <div className="space-y-4">
-                <div className="flex items-center gap-3.5 rounded-xl border border-[#FF2E54]/30 bg-[#FF2E54]/10 p-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#FF2E54] text-lg font-extrabold text-white shadow-lg">
+                <div className="flex items-center gap-3.5 rounded-xl border border-accent/30 bg-accent/10 p-4">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-accent-ink shadow-lg">
                     {authUser.displayName.charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1.5 truncate text-base font-bold text-white">
                       {authUser.displayName}
-                      <UserCheck className="h-4 w-4 text-[#FB7185]" />
+                      <UserCheck className="h-4 w-4 text-accent-sec" />
                     </p>
-                    <p className="truncate text-xs text-[#FDA4AF]">@{authUser.username}</p>
+                    <p className="truncate text-xs text-accent-soft">@{authUser.username}</p>
                   </div>
                 </div>
 
@@ -206,7 +206,7 @@ export function AuthModal({ onToast }: AuthModalProps) {
                     type="button"
                     disabled={busy}
                     onClick={handleSyncNow}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#FF2E54] py-2.5 text-xs font-bold text-white transition-transform hover:scale-[1.02] disabled:opacity-50"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-full bg-accent py-2.5 text-xs font-bold text-accent-ink transition-transform hover:scale-[1.02] disabled:opacity-50"
                   >
                     {busy ? (
                       <AuraLoader variant="orbital" compact />
@@ -242,7 +242,7 @@ export function AuthModal({ onToast }: AuthModalProps) {
                     className={cn(
                       "flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors",
                       tab === "login"
-                        ? "bg-[#FF2E54] text-white"
+                        ? "bg-accent text-accent-ink"
                         : "text-[#94A3B8] hover:text-white"
                     )}
                   >
@@ -258,7 +258,7 @@ export function AuthModal({ onToast }: AuthModalProps) {
                     className={cn(
                       "flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-colors",
                       tab === "signup"
-                        ? "bg-[#FF2E54] text-white"
+                        ? "bg-accent text-accent-ink"
                         : "text-[#94A3B8] hover:text-white"
                     )}
                   >
@@ -278,7 +278,7 @@ export function AuthModal({ onToast }: AuthModalProps) {
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
                         placeholder="e.g. Puran Rai"
-                        className="w-full rounded-xl border border-white/10 bg-[#07090E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FF2E54] focus:outline-none"
+                        className="w-full rounded-xl border border-white/10 bg-[#07090E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-accent focus:outline-none"
                       />
                     </div>
                   )}
@@ -295,7 +295,7 @@ export function AuthModal({ onToast }: AuthModalProps) {
                       required
                       minLength={3}
                       maxLength={24}
-                      className="w-full rounded-xl border border-white/10 bg-[#07090E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FF2E54] focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-[#07090E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-accent focus:outline-none"
                     />
                   </div>
 
@@ -310,7 +310,7 @@ export function AuthModal({ onToast }: AuthModalProps) {
                       placeholder="Min 6 characters"
                       required
                       minLength={6}
-                      className="w-full rounded-xl border border-white/10 bg-[#07090E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#FF2E54] focus:outline-none"
+                      className="w-full rounded-xl border border-white/10 bg-[#07090E] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-accent focus:outline-none"
                     />
                   </div>
 
@@ -323,7 +323,7 @@ export function AuthModal({ onToast }: AuthModalProps) {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FF2E54] py-2.5 text-xs font-extrabold text-white shadow-[0_0_24px_rgba(255,46,84,0.4)] transition-transform hover:scale-[1.01] disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-accent py-2.5 text-xs font-extrabold text-accent-ink shadow-[0_0_24px_rgba(var(--accent-rgb),0.4)] transition-transform hover:scale-[1.01] disabled:opacity-50"
                   >
                     {busy ? (
                       <AuraLoader variant="orbital" compact />

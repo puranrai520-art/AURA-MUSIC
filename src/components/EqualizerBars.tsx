@@ -2,7 +2,7 @@
 
 export function EqualizerBars({
   playing = true,
-  color = "#FF2E54",
+  color = "var(--accent-primary)",
 }: {
   playing?: boolean;
   color?: string;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "aura-crimson-v9";
+const CACHE_NAME = "aura-aurora-v10";
 const SHELL_ASSETS = ["/manifest.webmanifest", "/icons/icon-192.svg", "/icons/icon-512.svg"];
 
 self.addEventListener("install", (event) => {

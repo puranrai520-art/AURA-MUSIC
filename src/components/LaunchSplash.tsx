@@ -31,7 +31,7 @@ export function LaunchSplash() {
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 50% 44%, rgba(255,46,84,0.22) 0%, rgba(4,5,9,0) 60%)",
+                "radial-gradient(circle at 50% 44%, rgba(var(--accent-rgb),0.22) 0%, rgba(4,5,9,0) 60%)",
             }}
           />
 
@@ -44,7 +44,7 @@ export function LaunchSplash() {
             <AuraLogo size={64} pulse />
             <div className="text-center">
               <p className="font-display text-2xl font-extrabold tracking-[0.26em] text-white">
-                AU<span className="text-[#FF2E54]">RA</span>
+                AU<span className="text-accent">RA</span>
               </p>
               <p className="mt-1 text-[11px] font-medium tracking-widest uppercase text-[#94A3B8]">
                 Obsidian Dark · Neon Lyrics

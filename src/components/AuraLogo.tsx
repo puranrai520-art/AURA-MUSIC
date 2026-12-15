@@ -10,8 +10,8 @@ interface AuraLogoProps {
 }
 
 /**
- * Redesigned AURA emblem: Dark Obsidian Sonic-Eclipse monogram
- * with Crimson Neon (#FDA4AF -> #FF2E54 -> #FB7185) resonance arc.
+ * Redesigned AURA emblem: Midnight Obsidian Sonic-Eclipse monogram
+ * with adaptive Gen-Z Neon resonance arc (Midnight Aurora Cyan / Ultraviolet / Emerald).
  */
 export function AuraLogo({
   size = 34,
@@ -26,7 +26,13 @@ export function AuraLogo({
         style={{ width: size, height: size }}
       >
         {pulse && (
-          <span className="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-[#FF2E54]/45 via-[#FB7185]/35 to-[#F43F5E]/40 blur-md animate-pulse" />
+          <span
+            className="absolute -inset-1 rounded-2xl blur-md animate-pulse"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(var(--accent-rgb), 0.45), rgba(var(--accent-sec-rgb), 0.4))",
+            }}
+          />
         )}
         <svg
           width={size}
@@ -37,26 +43,26 @@ export function AuraLogo({
           className="relative"
         >
           <defs>
-            <linearGradient id="auraCrimsonArc" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#FDA4AF" />
-              <stop offset="48%" stopColor="#FF2E54" />
-              <stop offset="100%" stopColor="#FB7185" />
+            <linearGradient id="auraNeonArc" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" style={{ stopColor: "var(--accent-soft)" }} />
+              <stop offset="48%" style={{ stopColor: "var(--accent-primary)" }} />
+              <stop offset="100%" style={{ stopColor: "var(--accent-secondary)" }} />
             </linearGradient>
-            <radialGradient id="auraCrimsonCore" cx="50%" cy="34%" r="62%">
-              <stop offset="0%" stopColor="#FF2E54" stopOpacity="0.42" />
-              <stop offset="65%" stopColor="#190811" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#06070B" stopOpacity="0" />
+            <radialGradient id="auraNeonCore" cx="50%" cy="34%" r="62%">
+              <stop offset="0%" style={{ stopColor: "var(--accent-primary)", stopOpacity: 0.42 }} />
+              <stop offset="65%" stopColor="#0B1328" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#030612" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <rect x="2" y="2" width="60" height="60" rx="18" fill="#07080D" />
-          <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#auraCrimsonCore)" />
+          <rect x="2" y="2" width="60" height="60" rx="18" fill="#040814" />
+          <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#auraNeonCore)" />
           <rect
             x="2.75"
             y="2.75"
             width="58.5"
             height="58.5"
             rx="17.25"
-            stroke="url(#auraCrimsonArc)"
+            stroke="url(#auraNeonArc)"
             strokeOpacity="0.82"
             strokeWidth="1.6"
           />
@@ -65,7 +71,7 @@ export function AuraLogo({
             cx="32"
             cy="32"
             r="19.5"
-            stroke="url(#auraCrimsonArc)"
+            stroke="url(#auraNeonArc)"
             strokeOpacity="0.28"
             strokeWidth="1.8"
             strokeDasharray="6 4"
@@ -89,19 +95,19 @@ export function AuraLogo({
           {/* Sonic pulse bridge */}
           <path
             d="M22.5 36.2C26.2 36.2 28.4 31.4 32 31.4C35.6 31.4 37.8 36.2 41.5 36.2"
-            stroke="url(#auraCrimsonArc)"
+            stroke="url(#auraNeonArc)"
             strokeWidth="3.4"
             strokeLinecap="round"
           />
           {/* Resonance apex node */}
-          <circle cx="32" cy="12.5" r="2.4" fill="#FF2E54" />
+          <circle cx="32" cy="12.5" r="2.4" style={{ fill: "var(--accent-primary)" }} />
         </svg>
       </div>
 
       {showWordmark && (
         <div className="flex items-center gap-1.5 leading-none">
           <span className="font-display text-base font-extrabold tracking-[0.18em] text-white">
-            AU<span className="text-[#FF2E54]">RA</span>
+            AU<span style={{ color: "var(--accent-primary)" }}>RA</span>
           </span>
         </div>
       )}

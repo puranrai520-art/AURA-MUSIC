@@ -50,7 +50,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
             onClick={() => setNeonMode(true)}
             className="inline-flex items-center gap-1 rounded-full bg-[#232323] px-2.5 py-1 text-[11px] font-bold text-white transition-colors hover:bg-[#2F2F2F]"
           >
-            <Sparkles className="h-3 w-3 text-[#FF2E54]" />
+            <Sparkles className="h-3 w-3 text-accent" />
             Lyrics
           </button>
         </div>
@@ -81,7 +81,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
                     tracks: [currentTrack],
                   })
                 }
-                className="mt-1 block max-w-full truncate text-left text-[11px] font-semibold text-[#FF2E54] hover:underline"
+                className="mt-1 block max-w-full truncate text-left text-[11px] font-semibold text-accent hover:underline"
               >
                 {currentTrack.album}
               </button>
@@ -99,7 +99,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
               onClick={() => setShareModalOpen(true)}
               aria-label="Share Lyrics Card"
               title="Share Story Card"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-[#FF2E54]"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-accent"
             >
               <Share2 className="h-3.5 w-3.5" />
             </button>
@@ -108,7 +108,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
               onClick={() => setPlaylistPickerTrackId(currentTrack.id)}
               aria-label="Add to playlist"
               title="Add to playlist"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-[#FF2E54]"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-accent"
             >
               <ListPlus className="h-3.5 w-3.5" />
             </button>
@@ -118,7 +118,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
               aria-label="Toggle favorite"
               className={cn(
                 "flex h-7 w-7 items-center justify-center rounded-full transition-colors",
-                isLiked ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
+                isLiked ? "text-accent" : "text-[#B3B3B3] hover:text-white"
               )}
             >
               <Heart className={cn("h-3.5 w-3.5", isLiked && "fill-current")} />
@@ -133,7 +133,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
                 aria-label="Toggle offline download"
                 className={cn(
                   "flex h-7 w-7 items-center justify-center rounded-full transition-colors",
-                  isDownloaded ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
+                  isDownloaded ? "text-accent" : "text-[#B3B3B3] hover:text-white"
                 )}
               >
                 {isDownloaded ? (
@@ -151,7 +151,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
       <div className="spotify-panel flex min-h-0 flex-1 flex-col rounded-lg p-3.5">
         <div className="flex items-center justify-between pb-2.5">
           <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <ListMusic className="h-4 w-4 text-[#FF2E54]" />
+            <ListMusic className="h-4 w-4 text-accent" />
             <span>Next in queue</span>
           </div>
           <button
@@ -160,7 +160,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
               setNowPlayingTab("up-next");
               setNowPlayingOpen(true);
             }}
-            className="text-[11px] font-semibold text-[#FF2E54] hover:underline tabular-nums"
+            className="text-[11px] font-semibold text-accent hover:underline tabular-nums"
           >
             {queue.length} {queue.length === 1 ? "song" : "songs"}
           </button>
@@ -175,12 +175,12 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
               className="h-9 w-9 shrink-0 rounded object-cover"
             />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-[#FF2E54]">
+              <p className="truncate text-xs font-bold text-accent">
                 {currentTrack.title}
               </p>
               <p className="truncate text-[11px] text-[#B3B3B3]">{currentTrack.artist}</p>
             </div>
-            <EqualizerBars playing={isPlaying} color="#FF2E54" />
+            <EqualizerBars playing={isPlaying} color="var(--accent-primary)" />
           </div>
 
           {orderedQueue.map((tr, idx) => (
@@ -193,7 +193,7 @@ export function RightNowPlayingDock({ onToast }: RightNowPlayingDockProps) {
               <span className="w-4 shrink-0 text-center text-[11px] font-medium text-[#B3B3B3] tabular-nums group-hover:hidden">
                 {idx + 1}
               </span>
-              <Play className="hidden h-3.5 w-3.5 w-4 shrink-0 fill-[#FF2E54] text-[#FF2E54] group-hover:block" />
+              <Play className="hidden h-3.5 w-3.5 w-4 shrink-0 fill-accent text-accent group-hover:block" />
               <img
                 src={tr.artwork}
                 alt={tr.title}

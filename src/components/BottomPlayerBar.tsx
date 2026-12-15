@@ -93,7 +93,7 @@ export function BottomPlayerBar() {
             title={isLiked ? "Remove from Liked Songs" : "Save to Liked Songs"}
             className={cn(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/10",
-              isLiked ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
+              isLiked ? "text-accent" : "text-[#B3B3B3] hover:text-white"
             )}
           >
             <Heart className={cn("h-4 w-4", isLiked && "fill-current")} />
@@ -103,7 +103,7 @@ export function BottomPlayerBar() {
             onClick={() => setPlaylistPickerTrackId(currentTrack.id)}
             aria-label="Add current track to playlist"
             title="Add to playlist"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-white/10 hover:text-[#FF2E54]"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-white/10 hover:text-accent"
           >
             <ListPlus className="h-4 w-4" />
           </button>
@@ -118,7 +118,7 @@ export function BottomPlayerBar() {
               aria-label="Toggle shuffle"
               className={cn(
                 "transition-colors",
-                shuffle ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
+                shuffle ? "text-accent" : "text-[#B3B3B3] hover:text-white"
               )}
             >
               <Shuffle className="h-4 w-4" />
@@ -135,7 +135,7 @@ export function BottomPlayerBar() {
               type="button"
               onClick={() => void togglePlay()}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF2E54] text-white transition-transform hover:scale-105"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-ink transition-transform hover:scale-105"
             >
               {trackLoading ? (
                 <AuraLoader variant={loaderStyle} compact />
@@ -159,7 +159,7 @@ export function BottomPlayerBar() {
               aria-label="Cycle repeat mode"
               className={cn(
                 "transition-colors",
-                repeat !== "off" ? "text-[#FF2E54]" : "text-[#B3B3B3] hover:text-white"
+                repeat !== "off" ? "text-accent" : "text-[#B3B3B3] hover:text-white"
               )}
             >
               {repeat === "one" ? (
@@ -207,7 +207,7 @@ export function BottomPlayerBar() {
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
               neonMode
-                ? "bg-[#FF2E54] text-white"
+                ? "bg-accent text-accent-ink"
                 : "text-[#B3B3B3] hover:bg-[#1F1F1F] hover:text-white"
             )}
           >
@@ -302,7 +302,7 @@ export function BottomPlayerBar() {
                 setNeonMode(true);
               }}
               aria-label="Open Neon Lyrics Mode"
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/80 hover:text-[#FF2E54]"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white/80 hover:text-accent"
             >
               <Mic2 className="h-4 w-4" />
             </button>
@@ -314,7 +314,7 @@ export function BottomPlayerBar() {
                 void togglePlay();
               }}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FF2E54] text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink"
             >
               {trackLoading ? (
                 <AuraLoader variant={loaderStyle} compact />

@@ -5,6 +5,7 @@ import {
   AppView,
   ArtistProfile,
   AuraLoaderVariant,
+  AuraThemePreset,
   AuthUser,
   HistoryEntry,
   LyricsData,
@@ -29,10 +30,10 @@ const failedFallbackTracks = new Set<string>();
 const failedYoutubeIds = new Set<string>();
 
 const DEFAULT_PALETTE: PaletteColors = {
-  primary: "#FF2E54",
-  secondary: "#FB7185",
-  primaryRgb: "255, 46, 84",
-  secondaryRgb: "251, 113, 133",
+  primary: "#38BDF8",
+  secondary: "#818CF8",
+  primaryRgb: "56, 189, 248",
+  secondaryRgb: "129, 140, 248",
 };
 
 interface PlayerState {
@@ -83,6 +84,8 @@ interface PlayerState {
   lyricsLoading: boolean;
   engineInitialized: boolean;
   loaderStyle: AuraLoaderVariant;
+  uiTheme: AuraThemePreset;
+  backgroundPlayback: boolean;
 
   initEngine: () => void;
   playTrack: (track: Track, newQueue?: Track[]) => Promise<void>;
@@ -142,6 +145,8 @@ interface PlayerState {
   loadTrackLyrics: (track: Track) => Promise<void>;
   recoverFromPlaybackError: (trackId: string, errorCode?: number) => Promise<void>;
   setLoaderStyle: (style: AuraLoaderVariant) => void;
+  setUiTheme: (theme: AuraThemePreset) => void;
+  setBackgroundPlayback: (enabled: boolean) => void;
 }
 
 function getCurrentTrack(state: PlayerState): Track | null {
@@ -203,15 +208,19 @@ export const usePlayerStore = create<PlayerState>()(
       lyricsLoading: false,
       engineInitialized: false,
       loaderStyle: "prism",
+      uiTheme: "aurora",
+      backgroundPlayback: true,
 
       initEngine: () => {
         if (get().engineInitialized) return;
         audioEngine.initAudioElement(
           (time, dur) => {
             const track = getCurrentTrack(get());
+            const finalDur = dur > 0 ? dur : track?.duration || 0;
+            audioEngine.updateMediaSessionPosition(time, finalDur);
             set({
               currentTime: time,
-              duration: dur > 0 ? dur : track?.duration || 0,
+              duration: finalDur,
             });
           },
           () => {
@@ -223,8 +232,17 @@ export const usePlayerStore = create<PlayerState>()(
         );
 
         audioEngine.registerMediaSessionHandlers({
-          onPlay: () => void get().togglePlay(),
-          onPause: () => void get().togglePlay(),
+          onPlay: () => {
+            if (!get().isPlaying) {
+              void get().togglePlay();
+            }
+          },
+          onPause: () => {
+            if (get().isPlaying) {
+              audioEngine.pause();
+              set({ isPlaying: false });
+            }
+          },
           onPrev: () => void get().prevTrack(),
           onNext: () => void get().nextTrack(false),
           onSeekTo: (t) => get().seekTo(t),
@@ -232,8 +250,8 @@ export const usePlayerStore = create<PlayerState>()(
 
         initNativeAudioListeners({
           onFocusPause: () => {
-            audioEngine.pause();
             set({ isPlaying: false });
+            audioEngine.pause();
           },
           onFocusDuck: () => {
             audioEngine.setVolume(Math.min(get().volume, 0.22), get().muted);
@@ -241,8 +259,20 @@ export const usePlayerStore = create<PlayerState>()(
           onFocusResume: () => {
             audioEngine.setVolume(get().volume, get().muted);
           },
+          onRemotePlay: () => {
+            if (!get().isPlaying) {
+              void get().togglePlay();
+            }
+          },
+          onRemotePause: () => {
+            if (get().isPlaying) {
+              set({ isPlaying: false });
+              audioEngine.pause();
+            }
+          },
           onRemoteToggle: () => void get().togglePlay(),
           onRemoteNext: () => void get().nextTrack(false),
+          onRemotePrev: () => void get().prevTrack(),
         });
 
         audioEngine.setVolume(get().volume, get().muted);
@@ -577,13 +607,13 @@ export const usePlayerStore = create<PlayerState>()(
       setPlaylistPickerTrackId: (trackId) => set({ playlistPickerTrackId: trackId }),
       setCreatePlaylistModalOpen: (open) => set({ createPlaylistModalOpen: open }),
 
-      createPlaylist: (name, description = "Custom AURA Mix", accentHex = "#FF2E54") => {
+      createPlaylist: (name, description = "Custom AURA Mix", accentHex = "#38BDF8") => {
         const cleanName = name.trim() || "Untitled Mix";
         const newPl: Playlist = {
           id: `pl-custom-${Date.now()}`,
           name: cleanName,
           description: description.trim() || "Custom AURA Mix",
-          cover: createCoverDataUri(cleanName, accentHex, "#FB7185", "#07090E", 0),
+          cover: createCoverDataUri(cleanName, accentHex, "#818CF8", "#030612", 0),
           trackIds: [],
           kind: "playlist",
           isCustom: true,
@@ -817,6 +847,13 @@ export const usePlayerStore = create<PlayerState>()(
       },
 
       setLoaderStyle: (style) => set({ loaderStyle: style }),
+      setUiTheme: (theme) => {
+        if (typeof document !== "undefined") {
+          document.documentElement.dataset.theme = theme;
+        }
+        set({ uiTheme: theme });
+      },
+      setBackgroundPlayback: (enabled) => set({ backgroundPlayback: enabled }),
     }),
     {
       name: "aura-player-storage-v8",
@@ -837,6 +874,8 @@ export const usePlayerStore = create<PlayerState>()(
         syncHandle: state.syncHandle,
         authUser: state.authUser,
         loaderStyle: state.loaderStyle,
+        uiTheme: state.uiTheme,
+        backgroundPlayback: state.backgroundPlayback,
       }),
     }
   )

@@ -260,7 +260,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "hidden h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors lg:flex",
               activeView === "home"
-                ? "bg-[#282828] text-[#FF2E54]"
+                ? "bg-[#282828] text-accent"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -268,7 +268,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
           </button>
 
           <div className="relative w-full max-w-none min-w-0 sm:max-w-[480px]">
-            <div className="flex h-10 w-full items-center gap-2 rounded-full bg-[#1F1F1F] px-3.5 transition-colors focus-within:bg-[#2A2A2A] focus-within:ring-2 focus-within:ring-[#FF2E54]/80 hover:bg-[#282828] sm:h-11 sm:gap-2.5">
+            <div className="flex h-10 w-full items-center gap-2 rounded-full bg-[#1F1F1F] px-3.5 transition-colors focus-within:bg-[#2A2A2A] focus-within:ring-2 focus-within:ring-accent/80 hover:bg-[#282828] sm:h-11 sm:gap-2.5">
               <Search className="h-4 w-4 shrink-0 text-[#B3B3B3]" />
               <input
                 type="text"
@@ -322,7 +322,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                 onClick={startHumVoiceSearch}
                 aria-label="Hum or Voice Search"
                 title="Voice / Hum Search"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-[#FF2E54]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:text-accent"
               >
                 <AudioWaveform className="h-4 w-4" />
               </button>
@@ -356,7 +356,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                         />
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-bold text-white">{ar.name}</p>
-                          <p className="text-[11px] text-[#FB7185]">Artist</p>
+                          <p className="text-[11px] text-accent-sec">Artist</p>
                         </div>
                       </button>
                     ))}
@@ -391,7 +391,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                             {tr.artist}
                           </p>
                         </div>
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FF2E54] text-white opacity-95 group-hover:scale-105">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink opacity-95 group-hover:scale-105">
                           <Play className="h-3.5 w-3.5 fill-current translate-x-[0.5px]" />
                         </span>
                       </button>
@@ -414,7 +414,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
                           setActiveView("search");
                           onSearchSubmit?.(sug);
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-200 hover:bg-white/[0.07] hover:text-[#FB7185]"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-slate-200 hover:bg-white/[0.07] hover:text-accent-sec"
                       >
                         <Search className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
                         <span className="truncate">{sug}</span>
@@ -437,7 +437,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "relative flex h-9 w-9 items-center justify-center rounded-full transition-colors",
               sleepTimerEndsAt
-                ? "bg-[#FF2E54] text-white shadow-[0_0_16px_rgba(255,46,84,0.4)]"
+                ? "bg-accent text-accent-ink shadow-[0_0_16px_rgba(var(--accent-rgb),0.4)]"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -452,7 +452,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-full transition-colors",
               syncHandle
-                ? "bg-[#FF2E54]/15 text-[#FB7185] ring-1 ring-[#FF2E54]/45"
+                ? "bg-accent/15 text-accent-sec ring-1 ring-accent/45"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -467,7 +467,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-full transition-colors",
               activeView === "history"
-                ? "bg-[#FF2E54] text-white shadow-[0_0_16px_rgba(255,46,84,0.4)]"
+                ? "bg-accent text-accent-ink shadow-[0_0_16px_rgba(var(--accent-rgb),0.4)]"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -481,7 +481,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "hidden h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors md:inline-flex",
               activeView === "downloads"
-                ? "bg-[#FF2E54] text-white shadow-[0_0_16px_rgba(255,46,84,0.4)]"
+                ? "bg-accent text-accent-ink shadow-[0_0_16px_rgba(var(--accent-rgb),0.4)]"
                 : "bg-[#1F1F1F] text-[#B3B3B3] hover:bg-[#282828] hover:text-white"
             )}
           >
@@ -492,7 +492,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
           <button
             type="button"
             onClick={() => setNeonMode(true)}
-            className="hidden h-9 items-center gap-1.5 rounded-full bg-[#FF2E54] px-4 text-xs font-bold text-white shadow-[0_0_20px_rgba(255,46,84,0.4)] transition-transform hover:scale-[1.03] hover:bg-[#FB7185] sm:inline-flex"
+            className="hidden h-9 items-center gap-1.5 rounded-full bg-accent px-4 text-xs font-bold text-accent-ink shadow-[0_0_20px_rgba(var(--accent-rgb),0.4)] transition-transform hover:scale-[1.03] hover:bg-accent-sec sm:inline-flex"
           >
             <Sparkles className="h-3.5 w-3.5 text-white" />
             <span>Neon Lyrics</span>
@@ -506,7 +506,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className={cn(
               "flex h-9 items-center justify-center rounded-full text-xs font-bold transition-colors",
               authUser
-                ? "w-9 bg-[#FF2E54] text-white ring-2 ring-[#FDA4AF]/45 shadow-[0_0_14px_rgba(255,46,84,0.4)]"
+                ? "w-9 bg-accent text-accent-ink ring-2 ring-accent-soft/45 shadow-[0_0_14px_rgba(var(--accent-rgb),0.4)]"
                 : "bg-white px-3.5 text-black hover:bg-slate-200"
             )}
           >
@@ -528,7 +528,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
             className="w-full max-w-sm rounded-2xl bg-[#181818] p-6 text-center shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#FF2E54]/15 text-[#FF2E54]">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent/15 text-accent">
               <AudioWaveform className={cn("h-7 w-7", listening && "animate-pulse")} />
             </div>
             <h3 className="font-display text-lg font-bold text-white">
@@ -542,7 +542,7 @@ export function TopSearchBar({ onSearchSubmit }: TopSearchBarProps) {
               {waveBars.map((val, i) => (
                 <span
                   key={i}
-                  className="w-1.5 rounded-full bg-[#FF2E54] transition-all duration-75"
+                  className="w-1.5 rounded-full bg-accent transition-all duration-75"
                   style={{ height: `${Math.round(val * 44)}px` }}
                 />
               ))}

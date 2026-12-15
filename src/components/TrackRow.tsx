@@ -69,7 +69,7 @@ export function TrackRow({
       {typeof index === "number" && (
         <span className="hidden w-5 shrink-0 text-center text-sm font-medium text-[#B3B3B3] tabular-nums sm:inline-flex sm:justify-center">
           {isActive ? (
-            <EqualizerBars playing={isPlaying} color="#FF2E54" />
+            <EqualizerBars playing={isPlaying} color="var(--accent-primary)" />
           ) : (
             <span className="group-hover:hidden">{index + 1}</span>
           )}
@@ -104,7 +104,7 @@ export function TrackRow({
         <p
           className={cn(
             "truncate text-sm font-semibold leading-tight",
-            isActive ? "text-[#FF2E54]" : "text-white"
+            isActive ? "text-accent" : "text-white"
           )}
         >
           {track.title}
@@ -121,7 +121,7 @@ export function TrackRow({
           }}
           aria-label="Add to playlist"
           title="Add to playlist"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-white/10 hover:text-[#FF2E54]"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-[#B3B3B3] transition-colors hover:bg-white/10 hover:text-accent"
         >
           <ListPlus className="h-4 w-4" />
         </button>
@@ -136,7 +136,7 @@ export function TrackRow({
           className={cn(
             "flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-white/10",
             isLiked
-              ? "text-[#FF2E54]"
+              ? "text-accent"
               : "text-[#B3B3B3] hover:text-white"
           )}
         >
@@ -152,12 +152,12 @@ export function TrackRow({
             className={cn(
               "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
               isDownloaded
-                ? "text-[#FF2E54]"
+                ? "text-accent"
                 : "text-[#B3B3B3] opacity-80 hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
             )}
           >
             {isDownloading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-[#FF2E54]" />
+              <Loader2 className="h-4 w-4 animate-spin text-accent" />
             ) : isDownloaded ? (
               <Check className="h-4 w-4" />
             ) : (

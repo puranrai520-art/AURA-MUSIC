@@ -612,7 +612,7 @@ export const VIBE_CARDS = [
     query: "King",
     mood: "Energize" as const,
     gradient: "from-rose-500/30 via-orange-900/20 to-[#11141D]",
-    accent: "#FB7185",
+    accent: "#818CF8",
   },
   {
     id: "vibe-focus",
@@ -621,7 +621,7 @@ export const VIBE_CARDS = [
     query: "A.R. Rahman",
     mood: "Focus" as const,
     gradient: "from-sky-500/30 via-indigo-900/20 to-[#11141D]",
-    accent: "#FF2E54",
+    accent: "#38BDF8",
   },
 ];
 

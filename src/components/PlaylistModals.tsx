@@ -7,12 +7,12 @@ import { cn } from "@/lib/format";
 import { usePlayerStore } from "@/store/usePlayerStore";
 
 const ACCENT_SWATCHES = [
-  "#FF2E54",
-  "#FB7185",
+  "#38BDF8",
+  "#818CF8",
   "#A855F7",
-  "#F43F5E",
+  "#10F5A8",
   "#F59E0B",
-  "#FF2E54",
+  "#EC4899",
 ];
 
 interface PlaylistModalsProps {
@@ -115,7 +115,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. 2AM Neon Drive"
-                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-accent/60 focus:outline-none"
                   />
                 </div>
 
@@ -129,7 +129,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Late-night synth, lo-fi & deep bass"
-                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-[#07090E]/80 px-3.5 py-2.5 text-sm text-[#F8FAFC] placeholder:text-slate-500 focus:border-accent/60 focus:outline-none"
                   />
                 </div>
 
@@ -167,7 +167,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                 </button>
                 <button
                   type="submit"
-                  className="accent-gradient rounded-full px-5 py-2 text-xs font-bold text-white shadow-[0_0_24px_rgba(255, 46, 84,0.35)]"
+                  className="accent-gradient rounded-full px-5 py-2 text-xs font-bold text-accent-ink shadow-[0_0_24px_rgba(var(--accent-rgb),0.35)]"
                 >
                   Create Playlist
                 </button>
@@ -230,7 +230,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                   value={quickName}
                   onChange={(e) => setQuickName(e.target.value)}
                   placeholder="New playlist name..."
-                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#07090E]/80 px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-slate-500 focus:border-[#FF2E54]/60 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#07090E]/80 px-3 py-2 text-xs text-[#F8FAFC] placeholder:text-slate-500 focus:border-accent/60 focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -260,7 +260,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                       className={cn(
                         "flex w-full items-center gap-3 rounded-xl border p-2 text-left transition-colors",
                         hasTrack
-                          ? "border-[#FF2E54]/40 bg-[#FF2E54]/10"
+                          ? "border-accent/40 bg-accent/10"
                           : "border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.07]"
                       )}
                     >
@@ -279,7 +279,7 @@ export function PlaylistModals({ onToast }: PlaylistModalsProps) {
                         className={cn(
                           "flex h-6 w-6 items-center justify-center rounded-full border",
                           hasTrack
-                            ? "border-[#FF2E54] bg-[#FF2E54] text-white"
+                            ? "border-accent bg-accent text-accent-ink"
                             : "border-white/20 text-transparent"
                         )}
                       >

@@ -178,7 +178,12 @@ export function ShareCardModal({ onToast }: ShareCardModalProps) {
     }
 
     // Footer AURA Watermark
-    ctx.fillStyle = "#FF2E54";
+    const accentHex =
+      typeof document !== "undefined"
+        ? getComputedStyle(document.documentElement).getPropertyValue("--accent-primary").trim() ||
+          "#38BDF8"
+        : "#38BDF8";
+    ctx.fillStyle = accentHex;
     ctx.beginPath();
     ctx.arc(cardX + 82, cardY + cardH - 80, 16, 0, Math.PI * 2);
     ctx.fill();
@@ -307,8 +312,8 @@ export function ShareCardModal({ onToast }: ShareCardModalProps) {
                 ))}
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] font-bold text-[#FF2E54]">
-                <span className="h-2 w-2 rounded-full bg-[#FF2E54]" />
+              <div className="flex items-center gap-2 text-[11px] font-bold text-accent">
+                <span className="h-2 w-2 rounded-full bg-accent" />
                 <span>AURA</span>
               </div>
             </div>
@@ -327,7 +332,7 @@ export function ShareCardModal({ onToast }: ShareCardModalProps) {
                       className={cn(
                         "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
                         selected
-                          ? "bg-[#FF2E54]/15 font-bold text-[#FF2E54]"
+                          ? "bg-accent/15 font-bold text-accent"
                           : "text-[#B3B3B3] hover:bg-white/[0.05] hover:text-white"
                       )}
                     >
@@ -353,7 +358,7 @@ export function ShareCardModal({ onToast }: ShareCardModalProps) {
                 type="button"
                 disabled={rendering}
                 onClick={handleNativeShare}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#FF2E54] py-2.5 text-xs font-bold text-white hover:bg-[#FB7185] disabled:opacity-50"
+                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-accent py-2.5 text-xs font-bold text-accent-ink hover:bg-accent-sec disabled:opacity-50"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 Share Card
